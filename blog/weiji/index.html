@@ -1273,6 +1273,251 @@ table td.hnum.lv4{background:#dc2626 !important;color:#fff !important}
 .cutwrap .cut-hint{color:#8b93a7;font-size:11.5px}
 [data-theme="dark"] .cutbar{background:var(--soft2)}
 
+/* ================================================================
+ * ✨ FX LAYER · 炫酷交互层
+ * 纯装饰：不改布局、不新增内容、不遮挡文字、不参与任何数据计算。
+ * prefers-reduced-motion: reduce 下整体降级为静态。
+ * ================================================================ */
+
+/* ---- 0. 统一涟漪容器（选择器直接命中，动态生成的按钮自动生效） ---- */
+.btn,.tab,.pbtn,.ana-item,.chip,.pill,.lb-btn,.hz-card,.hz-stat,.gatbox{position:relative;overflow:hidden}
+.hz-hero{position:relative;overflow:hidden}
+
+/* ---- 1. 顶部滚动进度光带 ---- */
+.fx-progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:98;pointer-events:none;
+  border-radius:0 3px 3px 0;transition:width .1s linear;
+  background:linear-gradient(90deg,var(--brand),var(--brand2),var(--pink),var(--green));
+  box-shadow:0 0 14px rgba(129,140,248,.8)}
+
+/* ---- 2. 卡片内鼠标聚光（深色下极淡，screen 混合不压暗文字） ---- */
+.kpi::after,.hz-card::after,.hz-stat::after,.gatbox::after{
+  content:'';position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  opacity:0;transition:opacity .3s ease;mix-blend-mode:screen;
+  background:radial-gradient(260px circle at var(--fx-x,50%) var(--fx-y,50%),
+    rgba(129,140,248,.16),rgba(167,139,250,.07) 44%,transparent 72%)}
+.kpi:hover::after,.hz-card:hover::after,.hz-stat:hover::after,.gatbox:hover::after{opacity:1}
+
+/* ---- 3. 点击涟漪（用 <i>，免疫任何通用 span 规则） ---- */
+.fx-rip{position:absolute;border-radius:50%;pointer-events:none;z-index:4;font-style:normal;
+  background:currentColor;opacity:.3;mix-blend-mode:screen;
+  transform:translate(-50%,-50%) scale(0);
+  animation:fxRip .6s cubic-bezier(.18,.72,.3,1) forwards}
+@keyframes fxRip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+
+/* ---- 4. 舞台内容依次浮入（display:none→显示时自动重播，无需 JS） ---- */
+@keyframes fxRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.anbox>*,.play>*{animation:fxRise .44s cubic-bezier(.2,.75,.3,1) both}
+.anbox>*:nth-child(1),.play>*:nth-child(1){animation-delay:.02s}
+.anbox>*:nth-child(2),.play>*:nth-child(2){animation-delay:.07s}
+.anbox>*:nth-child(3),.play>*:nth-child(3){animation-delay:.12s}
+.anbox>*:nth-child(4),.play>*:nth-child(4){animation-delay:.17s}
+.anbox>*:nth-child(5),.play>*:nth-child(5){animation-delay:.22s}
+.anbox>*:nth-child(6),.play>*:nth-child(6){animation-delay:.27s}
+.anbox>*:nth-child(7),.play>*:nth-child(7){animation-delay:.32s}
+.anbox>*:nth-child(n+8),.play>*:nth-child(n+8){animation-delay:.36s}
+
+/* ---- 5. 数字滚动 ----
+   只改元素的 textContent，不创建任何子节点，杜绝 .hz-stat span 之类的选择器污染。 */
+.kpi .k-val,.hz-stat b{font-variant-numeric:tabular-nums}
+.kpi .k-val.fx-counting,.hz-stat b.fx-counting{color:var(--brand);
+  text-shadow:0 0 16px rgba(129,140,248,.65)}
+
+/* ---- 6. KPI 彩条竖直流光 ---- */
+.kpi .bar::after{content:'';position:absolute;left:0;right:0;height:45%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.6),transparent);
+  transform:translateY(-120%);animation:fxBeam 3.8s ease-in-out infinite}
+@keyframes fxBeam{0%,52%{transform:translateY(-120%)}88%,100%{transform:translateY(240%)}}
+
+/* ---- 7. 导航当前项呼吸辉光 ---- */
+.tab.on{animation:fxTabGlow 3.2s ease-in-out infinite}
+@keyframes fxTabGlow{
+  0%,100%{box-shadow:0 6px 16px rgba(79,70,229,.28)}
+  50%{box-shadow:0 6px 24px rgba(129,140,248,.62),0 0 0 1px rgba(167,139,250,.35)}}
+
+/* ---- 8. 目录项 / 热力格 / 卡片 hover 反馈 ---- */
+.ana-item{transition:transform .16s ease,background .16s ease,color .16s ease,border-color .16s ease}
+.ana-item:not(.on):hover{transform:translateX(3px);background:rgba(129,140,248,.08)}
+.chip:hover,.pill:hover{transform:translateY(-1px)}
+.chip,.pill{transition:transform .16s ease,box-shadow .16s ease}
+.pill:hover,.chip:hover{box-shadow:0 4px 14px rgba(0,0,0,.28)}
+td.hnum,.hcell,.calcell{transition:transform .15s ease,box-shadow .15s ease}
+td.hnum:hover,.hcell:hover,.calcell:hover{transform:scale(1.14);position:relative;z-index:2;
+  box-shadow:0 0 0 2px rgba(129,140,248,.55),0 6px 18px rgba(0,0,0,.4)}
+.hz-card:hover{transform:translateY(-4px);border-color:var(--hz-acc);
+  box-shadow:0 12px 30px rgba(0,0,0,.45),0 0 22px rgba(52,211,153,.14)}
+.hz-card{transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+
+/* ---- 9. 主页终端：启动行打字、标题辉光、在线灯、扫描线 ---- */
+#home .hz-boot span{animation:fxBoot .55s cubic-bezier(.2,.75,.3,1) both}
+#home .hz-boot span:nth-child(1){animation-delay:.10s}
+#home .hz-boot span:nth-child(2){animation-delay:.30s}
+#home .hz-boot span:nth-child(3){animation-delay:.50s}
+@keyframes fxBoot{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+#home .hz-title em{animation:fxTitleGlow 3.6s ease-in-out infinite}
+@keyframes fxTitleGlow{
+  0%,100%{text-shadow:0 0 0 rgba(52,211,153,0)}
+  50%{text-shadow:0 0 26px rgba(52,211,153,.55)}}
+#home .hz-online{animation:fxBlink 2.6s ease-in-out infinite}
+@keyframes fxBlink{0%,100%{opacity:1}50%{opacity:.42}}
+#home .hz-hero::after{content:'';position:absolute;left:0;right:0;top:0;height:90px;
+  pointer-events:none;z-index:2;
+  background:linear-gradient(180deg,transparent,rgba(52,211,153,.05),transparent);
+  animation:fxScan 8s linear infinite}
+@keyframes fxScan{from{transform:translateY(-110px)}to{transform:translateY(520px)}}
+#home .hz-stat b{transition:color .3s ease,text-shadow .3s ease}
+#home .hz-stat:hover b{color:#7dd3fc;text-shadow:0 0 18px rgba(125,211,252,.5)}
+
+/* ---- 10. 门禁：锁浮动 + 输入框聚焦辉光 ---- */
+.gatlogo{animation:fxFloat 3.2s ease-in-out infinite}
+@keyframes fxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.qzin{transition:box-shadow .22s ease,border-color .22s ease}
+.qzin:focus{box-shadow:0 0 0 3px rgba(129,140,248,.26),0 0 22px rgba(129,140,248,.2)}
+
+/* ---- 12. 主页读数条修正（修复上一轮动效导致的错行） ----
+   8 个读数固定一行；窄屏降为 4 / 2 列，仍然整齐。 */
+#home .hz-stats{grid-template-columns:repeat(8,minmax(0,1fr))}
+#home .hz-stat b{white-space:nowrap}
+@media(max-width:960px){ #home .hz-stats{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media(max-width:560px){ #home .hz-stats{grid-template-columns:repeat(2,minmax(0,1fr))} }
+
+/* ---- 11. 减少动态效果：整体降级 ---- */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important}
+  .fx-progress,#home .hz-hero::after{display:none!important}
+  .anbox>*,.play>*{animation:none!important}
+}
+
+/* ================================================================
+ * ⚡ FX2 LAYER · 强化视觉层
+ * 规则：不新增内容 / 不改布局流 / 不插 span / 不动任何数据渲染。
+ * 所有新增 DOM 为 canvas、div、i；所有伪元素仅做高光与边框。
+ * ================================================================ */
+
+/* ---- 1. 主页终端层级 ----
+   星座粒子网已移出（放到另一个网页实现）；这里保留原有的静态网格皮肤，
+   只给内容一层 z-index，避免全站氛围光叠在文字之上。 */
+.home-mode #home{position:relative}
+.home-mode #home>*{position:relative;z-index:1}
+
+/* ---- 2. 流动渐变描边（角度由 JS 全局驱动，兼容不支持 @property 的浏览器） ---- */
+.kpi::before,.hz-card::before,.hz-stat::before,.gatbox::before,.cutbar::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;z-index:2;
+  pointer-events:none;opacity:.6;mix-blend-mode:screen;
+  background:conic-gradient(from var(--fx2-spin,0deg),
+    transparent 0 58%,rgba(129,140,248,.05) 66%,rgba(94,234,212,.85) 76%,
+    rgba(244,114,182,.75) 82%,rgba(165,180,252,.35) 87%,transparent 94%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude}
+.cutbar{position:relative;overflow:hidden}
+
+/* ---- 3. 3D 倾斜（直接作用于元素，KPI 被重建后也自动生效） ---- */
+.kpi,.hz-card,.hz-stat{
+  transform:perspective(900px) rotateX(var(--fx2-rx,0deg)) rotateY(var(--fx2-ry,0deg));
+  transition:transform .2s cubic-bezier(.2,.75,.3,1),box-shadow .22s ease}
+#home .hz-card:hover{
+  transform:perspective(900px) rotateX(var(--fx2-rx,0deg)) rotateY(var(--fx2-ry,0deg)) translateY(-4px);
+  box-shadow:0 16px 38px rgba(0,0,0,.5),0 0 30px rgba(94,234,212,.22)}
+.kpi:hover{box-shadow:0 14px 34px rgba(0,0,0,.42),0 0 24px rgba(129,140,248,.2)}
+
+/* ---- 4. 舞台切换：一道斜向扫光（background-position 在容器内扫，永不溢出） ---- */
+.anbox,.play{position:relative}
+.anbox::after,.play::after{
+  content:'';position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(105deg,transparent 38%,rgba(129,140,248,.16) 47%,
+    rgba(94,234,212,.13) 52%,transparent 62%);
+  background-size:260% 100%;background-position:-150% 0;background-repeat:no-repeat;
+  animation:fx2Sweep .95s cubic-bezier(.2,.7,.3,1) 1 forwards}
+@keyframes fx2Sweep{to{background-position:250% 0}}
+
+/* ---- 5. 启动行逐字揭示 + 标题 RGB 色差 ---- */
+#home .hz-boot span.fx2-type{
+  display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;
+  animation:fxBoot .55s cubic-bezier(.2,.75,.3,1) both,
+            fx2Type .85s steps(24,end) both}
+@keyframes fx2Type{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+#home .hz-title em{
+  animation:fxTitleGlow 3.6s ease-in-out infinite,fx2Glitch 7.5s steps(1,end) infinite}
+@keyframes fx2Glitch{
+  0%,92%,100%{text-shadow:0 0 0 rgba(0,0,0,0)}
+  93%{text-shadow:-2px 0 rgba(251,113,133,.85),2px 0 rgba(94,234,212,.85)}
+  95%{text-shadow:2px 0 rgba(251,113,133,.85),-2px 0 rgba(94,234,212,.85)}
+  97%{text-shadow:-1px 0 rgba(165,180,252,.8),1px 0 rgba(244,114,182,.7)}}
+
+/* ---- 6. 光标光晕（不隐藏系统光标，仅加一层柔光点） ---- */
+.fx2-cursor{position:fixed;left:0;top:0;width:16px;height:16px;margin:-8px 0 0 -8px;
+  border-radius:50%;z-index:95;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(circle,rgba(94,234,212,.75) 0%,rgba(129,140,248,.35) 45%,transparent 72%);
+  box-shadow:0 0 18px rgba(94,234,212,.45),0 0 34px rgba(129,140,248,.22);
+  opacity:0;transition:opacity .25s ease,width .18s ease,height .18s ease,margin .18s ease}
+.fx2-cursor.on{opacity:.9}
+.fx2-cursor.hot{width:34px;height:34px;margin:-17px 0 0 -17px;
+  background:radial-gradient(circle,transparent 42%,rgba(94,234,212,.55) 58%,transparent 74%)}
+@media (pointer:coarse){.fx2-cursor{display:none!important}}
+
+/* ---- 7. 验证成功：解锁光环 + 粒子迸发 ---- */
+.fx2-burst{position:fixed;left:50%;top:50%;width:0;height:0;z-index:9900;
+  pointer-events:none;transform:translate(-50%,-50%)}
+.fx2-burst .ring{position:absolute;left:0;top:0;width:90px;height:90px;margin:-45px 0 0 -45px;
+  border:2px solid rgba(94,234,212,.9);border-radius:50%;
+  box-shadow:0 0 30px rgba(94,234,212,.6),inset 0 0 24px rgba(129,140,248,.35);
+  animation:fx2Ring .95s cubic-bezier(.15,.7,.25,1) forwards}
+.fx2-burst .ring.two{animation-delay:.14s;border-color:rgba(244,114,182,.75)}
+@keyframes fx2Ring{from{transform:scale(.2);opacity:1}to{transform:scale(7);opacity:0}}
+.fx2-burst i{position:absolute;left:0;top:0;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;
+  border-radius:50%;font-style:normal;background:var(--fx2-c,#5eead4);
+  box-shadow:0 0 10px currentColor;
+  animation:fx2Fly .9s cubic-bezier(.12,.7,.3,1) forwards;
+  transform:rotate(var(--fx2-a,0deg)) translateX(0)}
+@keyframes fx2Fly{
+  0%{transform:rotate(var(--fx2-a,0deg)) translateX(0) scale(1);opacity:1}
+  100%{transform:rotate(var(--fx2-a,0deg)) translateX(190px) scale(.2);opacity:0}}
+.fx2-flash{position:fixed;inset:0;z-index:9899;pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,rgba(94,234,212,.16),transparent 58%);
+  animation:fx2Flash .7s ease-out forwards}
+@keyframes fx2Flash{from{opacity:1}to{opacity:0}}
+
+/* ---- 8. 数字读数发光脉冲（滚动期间） ---- */
+.kpi .k-val.fx-counting,.hz-stat b.fx-counting{
+  animation:fx2Pulse .85s ease-in-out infinite alternate}
+@keyframes fx2Pulse{
+  from{filter:drop-shadow(0 0 2px rgba(94,234,212,.25))}
+  to{filter:drop-shadow(0 0 12px rgba(94,234,212,.75))}}
+
+/* ---- 10. 全站氛围极光（跟随光标，screen 混合，只提亮不遮挡） ---- */
+.fx2-ambient{position:fixed;inset:0;z-index:0;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(620px circle at var(--fx2-ax,50%) var(--fx2-ay,50%),
+    rgba(94,234,212,.055),rgba(129,140,248,.032) 46%,transparent 74%)}
+/* 入口卡 / 读数卡错峰入场 */
+#home .hz-stat,#home .hz-card{animation:fx2CardIn .62s cubic-bezier(.2,.75,.3,1) both}
+#home .hz-stat:nth-child(1),#home .hz-card:nth-child(1){animation-delay:.04s}
+#home .hz-stat:nth-child(2),#home .hz-card:nth-child(2){animation-delay:.10s}
+#home .hz-stat:nth-child(3),#home .hz-card:nth-child(3){animation-delay:.16s}
+#home .hz-stat:nth-child(4),#home .hz-card:nth-child(4){animation-delay:.22s}
+#home .hz-stat:nth-child(5){animation-delay:.28s}
+#home .hz-stat:nth-child(6){animation-delay:.34s}
+#home .hz-stat:nth-child(7){animation-delay:.40s}
+#home .hz-stat:nth-child(8){animation-delay:.46s}
+@keyframes fx2CardIn{from{opacity:0;transform:translateY(14px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}}
+/* 入场结束后交还给 3D 倾斜，避免 animation 的 transform 锁死 hover */
+#home .hz-stat,#home .hz-card{animation-fill-mode:backwards}
+/* 粒子线略提亮 */
+/* ---- 9. 减少动态效果：全部降级 ---- */
+@media (prefers-reduced-motion: reduce){
+  .fx2-cursor,.fx2-burst,.fx2-flash,.fx2-ambient{display:none!important}
+  #home .hz-stat,#home .hz-card{animation:none!important}
+  .fx2-type{animation:none!important;clip-path:none!important}
+  #home .hz-title em{animation:none!important}
+  .anbox::after,.play::after{display:none!important}
+  .kpi,.hz-card,.hz-stat,#home .hz-card:hover{transform:none!important}
+  .kpi .k-val.fx-counting,.hz-stat b.fx-counting{animation:none!important}
+  .kpi::before,.hz-card::before,.hz-stat::before,.gatbox::before,.cutbar::before{opacity:.2}
+}
+
 </style>
 </head>
 <body>
@@ -2079,8 +2324,8 @@ table td.hnum.lv4{background:#dc2626 !important;color:#fff !important}
  * 注意：本文件必须在 app.js 之前加载。
  * ================================================================ */
 /* ============ 基础数据（完整周期） ============ */
-const WEEKS_ALL = ['第一周','第二周','第三周','第四周','第五周','第六周','第七周','第八周','第九周','第十周','第十一周','第十二周'];
-const SHORT_ALL = ['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12'];
+const WEEKS_ALL = ['第一周','第二周','第三周','第四周','第五周','第六周','第七周','第八周','第九周','第十周','第十一周','第十二周','第十三周'];
+const SHORT_ALL = ['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12','W13'];
 const SUBS  = ['语文','数学','英语','物理','政治','历史','生物','地理','信息','音乐','美术','体育','不详'];
 const NS = 13;
 const NW_ALL = WEEKS_ALL.length;
@@ -2162,7 +2407,8 @@ const EVENTS_ALL = [
   [12,0,'11.16',0,['付JY']],
   [12,0,'11.16',10,['唐K','穆XH','艾XY','段PY','张JC']],
   [12,3,'11.19',6,['梁BL','陈BS','艾XY']],
-  [12,3,'11.19',8,['何YM','艾XY','付JY','陈YM','秦WM','梁BL','陈BS','周YT']]
+  [12,3,'11.19',8,['何YM','艾XY','付JY','陈YM','秦WM','梁BL','陈BS','周YT']],
+  [13,3,'11.26',7,['黄KC','罗YX']]
 ];
 
 /* 由流水生成每人矩阵：行 = NAME_ORDER 的顺序，第一列留空由解密结果填充 */
@@ -2242,9 +2488,9 @@ const QUIZ = [{"q": "我们亲爱的班主任姓啥？（一个汉字回答）"}
 /* 每种 3 题组合各一份密文（C(6,3)=20）。密钥 = 该组合三题答案按题目顺序用 | 连接 */
 const QBANK = { iter: 100000, list: [{"q": [0, 1, 2], "salt": "0STBKQnG7TjIU2J4lVNihA==", "iv": "IdsJgB6VdOwNixuqcA+VMg==", "data": "9mIz5xMXNdvif/RUzKAgp8wedp66c/FDY3Gse4NpIkZZSDV3TkOluWlReLjLMn8izSgH/5Zw3H+eWYu2GY8UX1P7bGnIdDqPHEnbvDCcpla+BL7jpfwpZkWa0DjoT5xJjlzFLxNdvGFoGtXZMJebcYiTyYLfQ7hSw8u11FedAPJnPFZkr6rFxGYWO+oUaScu6qELeNHwATop8u4nbDfKmCeEFBecIIstu+e2UrF31IvsdYsUKJm08cWOWMl2F6Ie3EMiAXSz+1q0FR/+BPCeaVnbdMoMWL7B1z+mIMxFIUJ07pw5h+epTTcD3a96U+CVUPktFBO7Q2n8XCywOICI6Ql4l1ajyL6aSXNZavmWbnxJnpTqzbIdjqNU0LvgTL2xkFOFXozQZneCeZ+fQw5MvAPpbe0NDsI4ry+gFUNzUgzfaqz/2QF/yb5hPK6gsnXirgGnLegVCZNJmJ/ckWWIDNcCA70srfOhhtNkRWg8fdoac9/LjcJnOaL6d0jEEB594wPxF2qveDxdrkTpVH9AVHyqkUHLkIZuzl8Yd9pXlYE=", "iv2": "Nh49BYL7jfbkSGRctRdXRw==", "verify": "KA+npIGmS2EejD5FQqqwrA=="}, {"q": [0, 1, 3], "salt": "Trs0I2kc1vStOL3d0xUHrQ==", "iv": "oo/PBy7S97F2ZSPUACy2eg==", "data": "f9xaOC4FlDOx5Wtu+yYoJXy2YJ7pUxC8HIt5c9KNGMj4aJ71QfpCGrREE6198hNooXkRFduZQLM3jpCDLaZ+z6XUer97HVUOT8NbxiZzdqQ/0F5Q0cLy+eQNLl2YSfk06FJSXOMbcNXMBH44cf4yRBRlqTr1SaA5pfmoUdMYll5+DRUhrd9dwnFIts9vVFGQw1hHXZ8w/Wa/7fAMQTGz1MCz33YYSfzLDe22r262yyvqhmTepk6tx2nb1eFpYRLHxGp5JvM2FSrkt3xcgmkYFi+b1TtfvfIXDBhX1SHcPJm/tMPEm70vzIIr1X+2BTgYwGTIHsvJunJHP4VVnYJf03Cz0tbOsR4qKv8c3ufrn1++M0taguv4kv4tCTIZ/RrxC9/YX+kVJr+2wm98AB2zlF9ipR+ASX2Iuun5dEn8B/gEsG8tVfdKxZE/SwW8wSWGpMRLoQ49HMKKZPt2nv5yenAtAHOGA1cWz0FEoMI7PuhBXNqksEFZbrOY37wrDgXGKImgF5hB3n972SbWVohWfRYxJLJ/wYEj3U++v4gRKsw=", "iv2": "37hESk+TKM5a5CQqGMpySg==", "verify": "LSwsdnFacxI49PGPuQcflw=="}, {"q": [0, 1, 4], "salt": "MpAJGT6l9y530CmXVR6X8g==", "iv": "+RwcimTwKfSPI+WQw0df6w==", "data": "HqiB6dAnmiAgLP80L6DvoYJ8GnmbfVe7OZWCJCQ6I99rhfCDm42cH5MPm3M+JwgrIXap7kJmd5HV59UeXmlBvKeVysXrzkwxbWwGqAmbRDVQXa2o/kAHWwItysal0Y02LsmwCwhsKoop4T4Bp1fBtderxdVBhFSDem7BSz1d5by6kF+G/LclbeoUKD+h6oyx/r38KiNWFliXMZA5/cjcs4CKjkmXHcB+MvjDL+DsYYquDgUEBwvtfHa62c1dhDV66vIOrbvzO5SOshd2DfdNUOdBjuAC94REKLb/GKRy/KX9wEvjoRK5okNEl7VHuSlCEocCOVQdC3k69jGqBp4nLRMfOLNs/ozGYJmlevaYL5p2qwFaENaZbQr6dfH/3g4Ut+7cLKZcfbTijzScQTkARemtipHpDfpjfY5FYOPCncuINEpqxdmFucFL69v4bziXndHAPs8WIkzfYCdg9H8tYr8J1Zh24oSTyhybpjWjidiY6CP/xmocC9W7VQIzNUqcWlmh2jDD4lpyP/mnvP9TYFuibNxeup/Gj9LCmCRNolw=", "iv2": "VXQHHMaz4mCfMB0X/+pPTQ==", "verify": "88lfKUxwUNKCmwuxkoporQ=="}, {"q": [0, 1, 5], "salt": "EqO5Z8KdJ4KepC6XyWxFfw==", "iv": "0xKRdCbj8QIaKRas4eJs6w==", "data": "n9seZMDy2gZf3bLKSODy8U+FarpqmotOvWEbuxDa35DLiVIT7zDt03oK2dWdIlanulRFAZc4BiNyC8ClN9RMShqBZIVhGjlegp1j/mjnWGW8b2zf5kpm3EJvq/3Mj7gLyV+csWyb/N3cCIKjp9ZVtNOKl98B2LiyjDTaYYiA41w6fxsmkhm02nFNhApK5J33IdO4yp5G+cJY0y/gtyJmQdN6h8/WNVTX9RgecvFAH+PUTBEPHeN9HJUA1oP201PPyDZhoBZt0idb1LdiTC0cToeZgepLRR1E4NZVAR6Q3KLkI3FNXw13BMGMV9lAVbsXY1GZdTVbiOC62pdlOWRfR4EF37TkXkfiMOy5z23YozF/4DNOxf5JUKFEhZeEXvpDr/ObMFb8gelVxdx1XKlRsocIK6mVqAaTKGWQcYGXTAx1rmA89llwczZ4PB+9SpIrTL/M8bLlAsUFfeBlMY9L4RkJ3XXU8vMoFOshPQGqZBX5QEjNhDLT7QNhYle7oWxg0LyW4nj4SjPxPhDETHmKqgN+u0U/zKAqVhcWaXlCP/c=", "iv2": "Oelgan2+JOOEJ7Ogkb5eig==", "verify": "gvDFNZSHBMEGiY5qdcJZmg=="}, {"q": [0, 2, 3], "salt": "h57EM1mqrHE/N3DeGtSKmQ==", "iv": "LQGsVz+/I+mwC9WX0l4UOA==", "data": "Gt3+DFiZuQ3Yr14YQzQpzJO4vcPgPlFlIgqFYLTvyCKl5lGte8J9S0hNm7+LnnRnHmtdM2XNBLLTkGOgGyJLE1w+3fENqFvvfjt5cUobnqOQ4H6B1GTO7uchr9TehbxDJ3tUCY03VA4/LnWuT2ZDc2o2S32M4dthXXw0W4bISTlsCpKQoWdLyG+Uc1pTF4CQQg7WKGpKRiPla/L6P23QgusWg5CfU30/UUN6EKLXQtqlaahkrAWFfgx48Rn6pGYlFDNZgnUhISDZQXRbctRWulJSuthSelNth8qcBTB2EhqsKDq5iuATegk72FAbe0V2A5E0C2qyFm5H5rGBbkNIORGoq6WXWoUDrsPG15bM4oTZjt2Ku7vlWQsEkdirNHDSeXXBGwnx+sH7KsV+sn4lvk/RgYMB9xAECL8l/InrGDuvYrLSvFdQY6R13ZuPS6yq+W6/an0Pz2eBt3pIam4E2Qnw66+Gz7vLWfCPcK/nbMEVV89gnKdMeDNUbOpsufUQsqIZzSgQs//dXzQJWbB/X4j6vlLsyUkyUegbCB9v5Z0=", "iv2": "4m+yYjhS+9n8HhTJGnLRxA==", "verify": "jr39JP8Fs4k8Ub+rseocpA=="}, {"q": [0, 2, 4], "salt": "cCfSwsmo6rveaTx7YjYV0w==", "iv": "aFa+Vu/EKVZFK8ZJuF+S1A==", "data": "FzHz3mX2r55Br+N7gdoXOywicsJOvT0pVScE1HnOx88xtZoaKLoubQ01axEPW5FIaSwEKRJVGOU/w8VJy08xYdqgiRxI5jPL2U3hG4lTYW4+LAetSxCX51etROrwPjQSlH5s7ZvmYxyZyWeE5el8Z/b1bpLaNFsFOMLgcMx6UHJ6KJcHnpTXBmeZsaNi86DtfMRk+Zy7ez2Old4fw03sCB37W+JdgV2y0+O9ZdAIySPFqCkK9H08cL37qyj0DUHm0USND5UtVdmnaxJY/T9EOp5aYCdZC1M76YQiWaFRJntqYP2nAh9lYGWJzRqcK83q5SjF2sxY3PwLffKUYFprrvrj+dOSB4Qsa3njupvZDwAgpuHWYkxFz9zJuUnero6BwFBcMSQ7EF77gtstn/vz2Xr0Ib7Xm4ZGSNLDAQZ1EkJmPbaRq0BhC4yzdk1E0KNLnaAGLZZ9HyDHqQU2Qkvrl/PrFzK8CXPh4+HadpZTzfCVSiFvmteqCFH9uMW7VqY0mFCtQUs/V9ZgtVMDJAp5zRSKIkv1z2xuqgRtYKQlYOA=", "iv2": "PY+fqRJgoynA/GGRi6CjPA==", "verify": "hRt3D1yveuMcXMxuLuPZEg=="}, {"q": [0, 2, 5], "salt": "+UPBOXweTYd9x5nFpYKsiQ==", "iv": "4OeNA1zOYn9ZImpALf5Grw==", "data": "kgVESan50WGypH+iU/O1OW0P47MOJKfxdOHi7l6r2BrUKfAPK2POLO4QO7Cwh9kc+vJ+VRnV3A49vJDXpen5dIxC2Kc11W2tZorb+taf2bOywS1lPp+DJPWjtLOwqV5luEB3snNrClhxzlA2f4QafxpQpt8a0XidF+qPgMxcOU9B1c3/wOA2XoWmjH5I08ocjbkoSMnAZ/d479EiZpy6qSqQ6UQ03l+4w890PwK1cQ4XLU3ETbdZQb0kGdfeaVX/O7MY/337tS4iX7LRxm3DkolqmUKGeHKlkvqU5IP3ZZbwVEUj8ZcrD3kThE2ZOexw7yXYd+Dh8YasysMa9R22Ojb7cbtmGgNPmtcL6Dsa7IbKHUd9bjWN25fYnjBa6DHV/1ViCOg44/+Q1CSFZMJZul8P8/N+8njX2pGv6Gv0jhaXfzx99M1IcEs1J7YNdrasBBX3DPF1Y/smSHMK7bzU+RXzR9VE4it872ZQLW5x2DIOim5LeUqLhi59hom0P2gkr+4Uzv52t6GK6bTI2342bmvH6emmQBOJnYi/2dbH7S0=", "iv2": "Kvcpvc5UPu6uCM34Bgw3yA==", "verify": "AhZGfJ6wQ6zlrxOgDiPpTQ=="}, {"q": [0, 3, 4], "salt": "Kr8wB74dg56E3Sn8QbHd4Q==", "iv": "lF03dUa6hAuj+RKIK5skcw==", "data": "GCsh39i0cU+rXrPz0Eu1kmMm/AiMw3J7Cl9Vu214q4XaMp6B92AIWzZf5wv0duFUsNKo0h4Tpz1uQ8MjJyDI2UTkUCEHbWC6F0M1qUp5kwDnBL5CeDTeFe7LFrOPx93OH55qYDZtuBbdUuN7ZQc48gTPN/iF/auFLBPnThgEIMid21+ZYOiiCrsbV+jKixqj4ZK/fK+Zjy7ovXHcvRKH7T5IZSw+NdddStAQpJ3pBUHhGjFptwE8mgvWXkbdexNyAr0hjDufFc2+ij7afdJ6YL41fiMwcYnY4XoVadzRqIHDIii3IxamAhwu2ON42zRltKWiV3+0/3DgcCSIJqVD6ceit0sCQA/MaqbYHU+UbWIdvFuZQETFe/lG0JAUWCcY4YwF/nO1dz8391ZXE5ytaBG2TclJgtgQonYNoNF4LLANxaCighayKNw2c7OaGihoyGJ17VZCYfCtR+qOlNRRInom2OtFHfunUaqfQkEou5PUeFW9vSKa96K+n5zKbhAt+3r9vwrNWd5lUTV6z9X+KsGM9RLV8rwpjNtwa+nzxBI=", "iv2": "bFyRoJGPRCZLHz5AtkNk9A==", "verify": "CQWU0ITeuipTsnvAo5yqsw=="}, {"q": [0, 3, 5], "salt": "YGnVk9ga/af/M8kGL14sNA==", "iv": "b4ggg2vBdDr6oqRhzlRSTQ==", "data": "PHY9bsdvE6Gam6P5Wn7wnFQpHP5hJURZD+nXqxCErqCxqFAsJViIsrlG715FFjMvX7Rh5eFdXUx2gmXrGtVHVMOcc5H5TfgjyGqkvQVQbTLHXIsviGa3153mn7sPneDjv0+cvXSXZrryul20RlTQzt4UmGPDzfsAJ6jbXPk4KxNpEI9KO+3DyezI1VLSG+n3Whxl6BBnmQgu6IgdzFaRe9yeHx7FuK9Hc5A0p0Cc11t870jpaAsfUP+k0MDGvq9ezmUwhyRwtzXxfiBNMLx8HLp9F/FgdpZlE66FPiC7unnXOzQ6kEb0otwltTHwdmMu3Wp+JBmo6QERbp4kHHpv72G/k7FjxZ6N5nEe0gzIhLjaohz7yVr0gamGTQ8T9vJzKfMbN7I0Djp8J/4ovKxBfRXLUKaDkSt4LWAhMX8B0LKz0QwarenkW3Om8xvXAKvfCzX5BrAQHkinxZEJXIDrmc5nXtZhzhAtTu62DVfdolzsCJx4YDflywl6bCHVHXMRT/YboDIQ4U5mqZHve1hszbi8V7FGN8Cm9ccKdps5fbg=", "iv2": "Eq0H6Q82xUlhX9cMTfukww==", "verify": "Cd29lK+4s498Ew0mI7yoGQ=="}, {"q": [0, 4, 5], "salt": "vo77/sIyAJYjXf2Cbr9L4Q==", "iv": "tFl2VNja5mcPhgqi1j18mQ==", "data": "3JL37lsO2ORaQYgymXuaiV6VHmT2Wt6nZn1V9okewsBuwh6xrpNmDFBCCohm+EIjZOOPIe4/FFfW9h5embovb7+nTLbzv6+H5jJxCZB/QmpM5aWMRfWC2vnsD2oJuABRwITVG2BnI6TltJCO9fdvbiwB0Zehg0RNBzTiCbxLZ3ECx9UQNeXhKFEqYnT5Bgn5kVfMoL8F9Vu5hSJr1UuYvlpX4X9vKKJVcqGEcgIhq74g5QD+h19yRSVWkSRKo+ZA58vDtvYx1NVO/dUqbURM27Dxtx6+sEFwOdmacAzN7ynRP7AhspDT2FV7SdAYa4+UifjEpoSb8cHRC/4r29QEJHdTwIC8AUqtALl7uwLmdclLB2xg2ijjH+a3jwb5I4HZO0FW2ve6QgyxqpYmNnUPP1q9yoHoWTaA1n2Pz3xZ6aGiDSfseeaCXTGNI3nNeWoYjzuOvkYqPdh8owQAzDCKFCdqIjqFYaSDWThPgNnK09o2RCXpuz46Q/IqWtheMjQXln+zH1kXbsc6tb6cThaP8PRPdWJPUvmnQgd2XHpebc8=", "iv2": "y1uj7yWP8HosyLLeL27BBA==", "verify": "sqZu05uwlAWcJt26/kXdgg=="}, {"q": [1, 2, 3], "salt": "9/ePkRXSnmZ/GicdJusCzg==", "iv": "plxJkdsy+S2nfE7GhPRiTA==", "data": "O+CWzfy3jT95fFfxmflvqTxSthn2ZfMZk3QnDxQnxYN968cTvb2QzWF1G45UR4LXpYv6T0OsB3ZaPxMpD5xGCuMGwqb3qeLy5jhAvwfdy5JD+6A6wjsPztgi6H96xQivjqCI9XBk1Q4Fph/2YO+Qdof3IfUk93laCwsHdNaEUZh6prWuHqttPm1bVK+updU3oSXg/kiIxkjNj0Jl3AhCuTQ8En37J8EoE1Cy1eV2flqTAwqYN1iKYVuKBbWpSj6kJ3M8wtqCpV6hVUTZLoqNaL9XxzK2mhA22zKGAf9+CoUUQdAnVlxv7+CQywDfJkeDjiLK6kiBsZD2BEtD1kKswr5JUDsazocnjEMLVJR7vLXw3hRFLDfCJte0J+rbv0reOf+W0LiwU/39TOvhDOQ1Nlw9RuVJ0gDfCqb2B/Lth9Ct4qtuZTN303WsAqxbSnb2U0mWjlTqYuo4E/JYFWWwCPPDWsuf6sjzpNTDKS67TUKZvUgGBknip42IQs3mRhBPAMqig7bVgHkm2Gv38Hj8mJWdTRwU05sqoIrozeYrnDg=", "iv2": "POJtQS8w83oIf91TbELoJg==", "verify": "KC2uJHLhlez4IS9hFtDN3g=="}, {"q": [1, 2, 4], "salt": "zkmm9ltRfR/yvrGL790wDQ==", "iv": "fjiW7M1zhsHFzZ++QXU1oA==", "data": "RRFnxp94VM7CKTv92O/SjRqOkN0Mi5J3xOnkdbLFF6RFEb8t45NQSn6JIxNvu426aphL4e6Zh/rgYUzMyIm/lCMMVnnPaP0eKdA4C4xD7h1MIc2i8NgDUM5VPM1Yv/EpAS7xgZ1SnWUnECyR2cy4U8qRX4mxRPhqteiG3vkKnTbmjyaWQsilyYZaDDnQdgfw2pve44MwAcDyg1GWVknA8wxX3ubL8GeSLve0lc/NO0OejHDziZqgKSuH/XXszMvOEbX44rSoWyvqGbd4LrY3anW81AdVT8WLbVjhdTLT/IrNjl2K1mxM2CQ4m1Zri3GIZpaWmsKjPv9r+IMCAliGV0DzPjyjtMa0ZMCdrZUjIkYHYEPTj+PVXrrrovxRYkl+NqqypLLrxsuCu7UBU6afLLBTYNSYqJV42sVuaFoIuhDRaejgUGHSTIFlPy2kEFFx9GTlDb2+377F7CRMhD8AORhrZ7k1bjZxOp6UUwU+ikuWo8sNzbeKft6tLXFWs2X++LkQpDqgAn2PscouO+aJazGhuzioqnoIpk1SrdLk9Wo=", "iv2": "1QCx+9jEqR8TE0RBi1mWIw==", "verify": "yYa8av2AbWdijNm1yjqXgw=="}, {"q": [1, 2, 5], "salt": "r7D+7MpXgsxlqAbcaraeyA==", "iv": "R5HDFBUHnixJEdKHU75xOA==", "data": "ZSGPPZJPuAi9nW8c756+TVuJhcR7K3BpSwlXh0t6rx8hcad77NK4BMoGB8RHsqzYStT0diwckix7nFwFldkgL5/5b0Ro9C6FjNz8beciktH6TCiiOxwwaqU8x5jwDfF/OZxLwjLElaWJnufEBI6IUVb6L14dUET78pTzHOlCLTTsAy5bzQZ7lRjStI/SP4GbAy9QGqlRuDUT5t1k3AAe+xb7yrJhr7w9WiN4fpluxwaElDO80jHlxQU0Y366luS2vt/FY+c6JrS9cTlMNUS65NK8ySw/GaKlJGqsPFEjWQPnw0COsMwARpz7h29FMA4XxwAZni/DwzZeiALwhfs1Mvd07jKKObEucz2Obo4+E1nNZW1gJ/KfujcgDF+6sjNAz+ZR3fEbQOZJLO3yNWv9xD4rxdF0yI8dw3oQSY+NAOLsWWXeBEsQKTEgaXyVm+Esi1V14GswoanyvUfQnH9PNdxr7/xdROT1NGZNp0e91uj/1QfPKWjD33AD1uMcQPgZtzzbHtiuWGTVEY7oOnW0Fgs4WA1EHFFdy0+KPTGvxd0=", "iv2": "iVicMA78KNPzpnNr/CdzFQ==", "verify": "ziZKKewNmdZ9RToGv2MkDQ=="}, {"q": [1, 3, 4], "salt": "/EDD083oayJbgWarsiHMCQ==", "iv": "RLQHIvhBcUeuv+EeYlyRCA==", "data": "fMtwLyOktfS7XWB4V3CXd+0/z8xIgqEhANSLdoEPRcx4BLS8vPlsk9mDt/hJVnzn/3pl0ncelvnd1AkGi1+Up7+gHuacrrig7aTHWvo8DL1T9dS9yb5xyCOBpOLFQkeJGMITWKZDZAKP/0Hpp234GxR76bv27HVEJbTIJj8DOpVAq5S7ps0qk8sM2hdNmTOH+YfJMIhpQt9vATHQPDe02LioBVryjgrvRRov8Snqm9wSCAR1YXS3OglwXLtsAbcZhK1LZrJSHbPkKbdr4cukQxAIOUdAizKYKrJsUXTT0HieTbIAlgCY2njmv6d963knhkUml48dcEiHoy7jANVjAnJToOpKtUCDmMPwzc2Ww8Ka2EEH4FghwD8ZfoBq7C7FveH9SOvFaGa3rj38vnZ5Xl76BwokGSRrFhxDEXsErpPAHVjgifoeBH11+QyawpqjizvNUFUjLpYmSvbOwZTIH+iVIOGBIoGkcScXJ0zxFGv9j+H0QWFk601kPgAV0saySa56IY+kIWHWDilS6iHdZkYrRTGCewYopB5olnGBjzU=", "iv2": "lgSjx/LnAQdvuMzKB+pgkg==", "verify": "5SlwBbYQ61PIWR6RKjJmnA=="}, {"q": [1, 3, 5], "salt": "yklJW23OEHDfDqhuFEd8bw==", "iv": "atCkjsh4AOQRL7p43+aa6w==", "data": "/SBKWyTCcxy/e7cNueZ7/FBYNPVxybF+JobDW98XXVlMl/ViXJOQPVI6zsv2RMkJNoLVv5pUw2uG3W9UcS/cPl6Zrw0l8zEcYLzQC3xWEW74Q8l0EGFF9+0dVIXT9+HbP0GDCpqRnDZ/i+ETSK4gvGGC1RI5mbePIIRAR6R/Iii+BNxDJXGWpbcsjep3GxYFeSJKWtlvjJIlnUCJBLKwlZgSONoTD6KrZbymgHSshv+qVD2sKNZoLs96zJGguwvq3XM7S9lLJaSp+b2GZtwgFlRHbuASfzESmGCr5WeiB8hL8XaU5iLdmQUZhBTHFdyBhBMWSEIZKI8f+vxVr9dxoqU9PesIWcA3TAxPwyBQzh4KPisiYfQu+XceBikTcagc6VuAqW2r8ThZ2KlMsGZSZRSqtu6OtPR63K27G5shm1pedR7T2BVVTaKlgcocd3TAMU9cM9uOEE1SnDsgbgO35YSqTyz7ZXZaws1O7L/vQhBzIDVpVBdnBgxzWvqre1nLpYqhbFN8zJb1Brlyj1cHzk+Sb9+jckYw4skAx575p1Q=", "iv2": "PBCbe9A3UzbzB5VTyPkolQ==", "verify": "i3IKmbfu3rGIjm6bCl/yKA=="}, {"q": [1, 4, 5], "salt": "YYsSPUwQiRiTVMtdPIDqCw==", "iv": "s9V4UQuWZBewjFTZKbBqkw==", "data": "bnBJW6bWg/GbuHF74Ydx9NGkiW4U7kv9NZ/mtu0YvjN3f7eWGVIskiP5xqE5jjM0oqKQ50c9fDCAXZGAPLWmrgV3v5T+Bz9X/rL6FPLy0otFjM/6atpiU+xfDOetYRzWKy5Sb2w4AJuCQ2aioFjG+9XuUQEx9O4p2mUI+F1jHcUH3egCKRujif6VSND33077fjqIbC2XExy4RGnVRpdjANrKRnvnmQ2R+sFxKoqLrZfZaSD43ddNjJPSc01K7rV9Gxj+HKCvMXxnZb9EWo34dcLAtj1nrix+LG3jwJgvgSmZ3jB7iog23DlFTXQjZATmsRrC3IVwtvMcmZxMZ0ZvvSQ4p3Rjg+sSamR1lvXB9WE53ukonRRVGIIhHzkXPdjCcd5xuLoeXvYTQapuH5DbcdWPym8BjlGhCI9Hqmh3sIc4hl3o4mYk+a7mLFRNy29kAuuxjx6WHuo81t5d43kfXKfPOV+uOOK07oytryPht4j31gi3dWJ871JrrQsDI//eaAoeKtIoTKf79iD+rknwqkukOymhUWMuqPEeXtNS9jg=", "iv2": "BciMAgM11U7Qlu77MX38Ug==", "verify": "fmvh5aXpe1Mpv9nDSLKsXQ=="}, {"q": [2, 3, 4], "salt": "W3XYRxqPfmFUbCTauFQbaA==", "iv": "Gna8W+QB+rhmklhqPxIGRA==", "data": "GzfyjkfFG9uv8QCUdnz/dmqvT/jnWCyeoiW6OfwDQFCBvODbruhIin+/jbOgIkBQ1mq72aiMtzV91gPinUPArEClkcPEepNEyUXShlpUQKJ+N0AE++ZNraN+qU2RLofSrCHqVYgtUNOC4UJnJTMNswgeqhjAH6Jph/J0hRYHjixKlwbUawrmrsSMM/EGN6I/csmCcI6bpaTKgeImYBxa+CC/RSdqEgPv9ZZH5Gw53CFiE/o063LhtBqb9E2ZTjnFa/heXlxi0u3Wfqhq4OOTsxyNrOFgtUjg1yuilZgnrf4bSmC6bLPa9RRv4F98kOc8dIuUPrSnrsN/t+AKxNoubOkO56SEXNEb43zBWT1fx5qbnh/TiGzsOoSLnkkfcPBIW0z84Pvv7dDAssJFMgpQOEnOy+DusOOZ47IxZaQDM0oQB7VQ3wmp00GjY6aJ23DP8Y3dtV12hepxb30ApOf41WdujR7hXps/c1R4n3PCGkjWRQ/drrydARLg533cT6Vk8hQfhEZTUgjnW9lJ32BFLuy6ndy65q9GsEvKmwZmWBM=", "iv2": "3UPyl/XAZ6EB3tdJlvHCCg==", "verify": "HFOYLliicE5l7rD4E2cYFQ=="}, {"q": [2, 3, 5], "salt": "NDAnQ6QO37JT+DopAzHISw==", "iv": "vQ75ZWEWh4UkwqllwjET/Q==", "data": "k3k3hA+XDBGgny9DgHBxRui+M7NTTmgYofl4HuMS2MW8KlKpeT9193vRhSnpH9Nf9sA95UfZ7e46TZC+kvTctpT2ZIbxPsmsOb+NJZTIitOyWOqmhMXYy6v+A3Gzu31e92Q8GOIpiQ8vk7Ca1d8KANQjoab4m10VWqMLCLUzjv402khlAwG++hKTSyeTu63fYOZ4yeeUlPr5H7Iahozsb7HwSDURaQf9osJhMWQpradfJK1uR5blaZp2V9wXhN3hpkPoja+ottIIyT1UVDNKQMWBcWsuM7uk/S0oOY4tXRWWAUZ+BScQVGoy4JO8RQXwVnUtH7fN6YHBnaAHsGQI/D5hW2Iz2EYKEexwAztSLPYRivhId98n86Bxr3JWxx12D2aLzcZvYdNfSWxmr2Wx9+re34hgCnuY5NiqzpId3BEeyQVpWaeFcC9EoGz48rXJCJtt6wSCSg7LNDomjekue5xiO0Oxab6lTkwegxONfEpew4iK8CZd/q1CVYFwmhboe6V1sMYzlIJZ3T4ziHO5yq+QBRZDdpb+ciRD4AhokEQ=", "iv2": "xoSyg8k31dSXCDA2frxKHA==", "verify": "Km7Tsze/P2FC5q2hRhJm0A=="}, {"q": [2, 4, 5], "salt": "CyqRGPZIZ6s5NcsHkhLLpg==", "iv": "bQno0sIfWRwvYIGJzujEuw==", "data": "smn/6/RIrStD4fZgW0om7JhG0MHqP75rAEfgnP/fwhtsfKoYFXUtZ6tMjz5hvXLe2qjkK+AgXyTn5WWjNQLp21B839Sdch/0DcHVcy+6P9rYnhugBComzxdC8e3iv9Yt35fRkICa8PLg3ueL6/OL437ZF56OUvaPK9S+N+snW15KTry9wWsOLVAPFKHM9b1fKZXRZx1eFn7iF36X3e8k3wspVR/OwaVAx8vWjwv1BHGlzbkJBlYNmFg9ocoFR506ffPJjWSADutI0LaEwssMFnXTPo6MPgcNfk9wDwzu4VvkEsbQc2du+rZOYEIssmLHv4lWXkpDsC2GKB2bMHVURf0oKxonGS4R1UdEg+thRcagaV2Tux5SG6NGKmDi0+TspqYzz6Dc8+zISpja4NoUQ3NuuiVjNsc+9NekM0xr7d/qL1YJTfcN1rnTj8W+2WON0yDYykzttW1ACp5Z7TFy2HakqOKBo34+adYo0Ay22BSsJMslpnczCgL4txOv1HZYIJvggHrzSJMZOJHppjTkV9BzIufHqtk2tv4E3zWQbFY=", "iv2": "+iORi1SpA58SOoPlYACUwg==", "verify": "zn0BwqKXhDRazllj7Q9emw=="}, {"q": [3, 4, 5], "salt": "dTOMIXT4FW/nepdCum6qgQ==", "iv": "eW86kjMEqKfVHVGpldceog==", "data": "IZnBZV+EJesa30f6SntX99AFzzflK1v4Zo57o0ScjHTvK+FPrZPhl48O+5zbbIOJpqtkVMGGNHCj9Lzx6Qc+9YUrkIoXJ505hMy92/cHzCGNkRPTBQyBZrH4nunEzqLIlZSV2D/22pIx5yECE9llqs09ua0ENbSxjjvIzXG8mV+6CIkSOWUlTfLVXSLaIioHN5VpwBWMXojLmgMZ4oFBKIQT4v/ucTpS/aoj3qFHmNb/Gi9uzKBWoZBIYQv+eBbMudJDIAAW3ZxMuCh1LZWMGS/uvoohvZ0kKD+wNpRWvvmgsgzRS9vsHuqQ3/68UmUfmJlpQ6weaZaLvUiM2k7B/3oC9hI24ddqNAi4c1Q2chv7NgC3O6YDWprw+J/36uY1xVKzM1adZood/Vqjl7aw8GDYnOEkfLX43hBiFZ/lUzKWUG4Xk8ITFYF5Hu1fglNyghjAFxuqchkknH/yrRgyOoaA1lCU3n0Ncofe/Xi8N2EwhBsTl6aaNrZvY1YIBM5TwlBzrN3fuYiDfg2kh+3eLc/6TiuilNNapqW8fy9WeQg=", "iv2": "5z2ePSAjyENzZaGI+Rb62g==", "verify": "PkjSqUakjV/Pf4FL55hl0A=="}] };
 
-const STORE_KEY = 'classDiscipline_12w_v1' + (CUT ? '_cut' + CUT : '');
+const STORE_KEY = 'classDiscipline_13w_v1' + (CUT ? '_cut' + CUT : '');
 /* 旧版本残留的存档 key，启动后一次性清理 */
-const OLD_STORE_KEYS = ['classDiscipline_10w_v1','classDiscipline_8w_v2','classDiscipline_7w_sub_v1','classDiscipline_7w_v1','classDiscipline_v1','kb_visit_v1'];
+const OLD_STORE_KEYS = ['classDiscipline_12w_v1','classDiscipline_10w_v1','classDiscipline_8w_v2','classDiscipline_7w_sub_v1','classDiscipline_7w_v1','classDiscipline_v1','kb_visit_v1'];
 
 </script>
 <script>
@@ -2780,7 +3026,16 @@ function save(){
 }
 function load(){
   /* 先清掉旧版本留下的存档，避免把上一版的数据带回来 */
-  try{ OLD_STORE_KEYS.forEach(function(k){ if(k!==STORE_KEY) localStorage.removeItem(k); }); }catch(e){}
+  try{
+  OLD_STORE_KEYS.forEach(function(k){ if(k!==STORE_KEY) localStorage.removeItem(k); });
+  /* 数据版本升级：连带清掉旧版所有 _cutN 存档，避免残留旧周数状态 */
+  var _drop=[];
+  for(var _i=0;_i<localStorage.length;_i++){
+    var _k=localStorage.key(_i);
+    if(_k && _k.indexOf('classDiscipline_')===0 && _k!==STORE_KEY) _drop.push(_k);
+  }
+  _drop.forEach(function(k){ localStorage.removeItem(k); });
+}catch(e){}
   try{
     var raw = localStorage.getItem(STORE_KEY);
     if(!raw) return false;
@@ -8205,6 +8460,328 @@ function init(){
   }catch(e){}
 }
 init();
+
+
+/* ================================================================
+ * ✨ FX LAYER · 炫酷交互层（纯装饰，独立于业务）
+ *  · 不改任何数据 / 统计 / 渲染函数，只做类、CSS 变量与临时装饰节点
+ *  · 事件委托命中动态生成的按钮；所有 API 都有存在性检查与 try/catch
+ *  · prefers-reduced-motion: reduce 时跳过全部 JS 动效（CSS 侧亦降级）
+ * ================================================================ */
+(function(){
+  'use strict';
+  var D = document, W = window;
+  var reduce = false;
+  try{ reduce = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  var raf = function(cb){
+    try{ if(W.requestAnimationFrame) return W.requestAnimationFrame(cb); }catch(e){}
+    return W.setTimeout(cb, 16);
+  };
+  var now = function(){
+    try{ if(W.performance && W.performance.now) return W.performance.now(); }catch(e){}
+    return Date.now();
+  };
+
+  /* ---------- 1. 顶部滚动进度光带 ---------- */
+  try{
+    var bar = D.createElement('div');
+    bar.className = 'fx-progress';
+    bar.setAttribute('aria-hidden','true');
+    D.body.appendChild(bar);
+    var busy = false;
+    var upd = function(){
+      busy = false;
+      try{
+        var h = (D.documentElement.scrollHeight || 0) - (W.innerHeight || 0);
+        var y = W.pageYOffset || D.documentElement.scrollTop || 0;
+        var p = h > 0 ? Math.min(1, Math.max(0, y / h)) : 0;
+        bar.style.width = (p * 100).toFixed(2) + '%';
+      }catch(e){}
+    };
+    W.addEventListener('scroll', function(){ if(!busy){ busy = true; raf(upd); } }, false);
+    W.addEventListener('resize', upd, false);
+    upd();
+  }catch(e){}
+
+  if(reduce) return;   /* 以下动效在「减少动态效果」下全部跳过 */
+
+  /* ---------- 2. 点击涟漪（pointerdown / mousedown / click 去重） ---------- */
+  try{
+    var RIP = '.btn,.tab,.pbtn,.ana-item,.chip,.pill,.lb-btn,.hz-card';
+    var mkRip = function(el, ev){
+      try{
+        var t = Date.now();
+        if((parseInt(el.getAttribute('data-fx-rip'), 10) || 0) > t - 180) return;
+        el.setAttribute('data-fx-rip', String(t));
+        var r = el.getBoundingClientRect ? el.getBoundingClientRect() : {width:0,height:0,left:0,top:0};
+        var size = Math.max(r.width || 0, r.height || 0) * 2.3 || 90;
+        var s = D.createElement('i');
+        s.className = 'fx-rip';
+        s.style.width = s.style.height = size + 'px';
+        s.style.left = ((ev.clientX || 0) - (r.left || 0)) + 'px';
+        s.style.top  = ((ev.clientY || 0) - (r.top  || 0)) + 'px';
+        el.appendChild(s);
+        W.setTimeout(function(){ try{ if(s.parentNode) s.parentNode.removeChild(s); }catch(e){} }, 680);
+      }catch(e){}
+    };
+    var onDown = function(ev){
+      var el = ev.target && ev.target.closest ? ev.target.closest(RIP) : null;
+      if(el && !el.disabled) mkRip(el, ev);
+    };
+    D.addEventListener('pointerdown', onDown, true);
+    D.addEventListener('mousedown',  onDown, true);
+    D.addEventListener('click',      onDown, true);
+  }catch(e){}
+
+  /* ---------- 3. 卡片内鼠标聚光（rAF 节流，只存最新坐标） ---------- */
+  try{
+    var GLOW = '.kpi,.hz-card,.hz-stat,.gatbox';
+    var gEl = null, gx = 50, gy = 50, gPend = false;
+    var glowPaint = function(){
+      gPend = false;
+      if(!gEl) return;
+      try{ gEl.style.setProperty('--fx-x', gx.toFixed(1) + '%');
+           gEl.style.setProperty('--fx-y', gy.toFixed(1) + '%'); }catch(e){}
+    };
+    D.addEventListener('pointermove', function(ev){
+      var el = ev.target && ev.target.closest ? ev.target.closest(GLOW) : null;
+      gEl = el;
+      if(!el) return;
+      try{
+        var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        if(r && r.width && r.height){
+          gx = ((ev.clientX || 0) - (r.left || 0)) / r.width  * 100;
+          gy = ((ev.clientY || 0) - (r.top  || 0)) / r.height * 100;
+        }
+      }catch(e){}
+      if(!gPend){ gPend = true; raf(glowPaint); }
+    }, false);
+  }catch(e){}
+
+  /* ---------- 4. 数字滚动 ----------
+     只替换 textContent 里的数字，不往 DOM 里插入任何子元素：
+      · 不会被 .hz-stat span 等既有规则误命中
+      · 答题解锁后 applyNames() 重建 KPI 也不受影响（detached 节点直接跳过）
+      · 动画结束严格还原原始文本，导出 / 打印 / 统计读的都不是这些 DOM */
+  var countDone = false;
+  function runCount(){
+    if(reduce || countDone) return;
+    countDone = true;
+    var recs = [];
+    try{
+      recs = Array.prototype.slice.call(D.querySelectorAll('.kpi .k-val, .hz-stat b'))
+        .filter(function(el){ return /\d/.test(el.textContent || ''); })
+        .map(function(el){ return {el:el, orig:el.textContent}; });
+    }catch(e){}
+    if(!recs.length) return;
+    var t0 = now(), dur = 900;
+    try{
+      recs.forEach(function(r){ r.el.classList.add('fx-counting'); });
+      var step = function(){
+        var p = Math.min(1, (now() - t0) / dur);
+        var e = 1 - Math.pow(1 - p, 3);
+        recs.forEach(function(r){
+          if(!r.el.isConnected) return;                 /* 被重建了：新节点保持正确值 */
+          r.el.textContent = r.orig.replace(/\d+(?:\.\d+)?/g, function(m){
+            var to = parseFloat(m) || 0, v = to * e;
+            return m.indexOf('.') >= 0 ? v.toFixed(2) : String(Math.round(v));
+          });
+        });
+        if(p < 1){ raf(step); }
+        else{
+          recs.forEach(function(r){
+            if(!r.el.isConnected) return;
+            r.el.textContent = r.orig;                  /* 严格还原 */
+            r.el.classList.remove('fx-counting');
+          });
+        }
+      };
+      raf(step);
+    }catch(e){
+      recs.forEach(function(r){
+        try{ if(r.el.isConnected){ r.el.textContent = r.orig; r.el.classList.remove('fx-counting'); } }catch(e2){}
+      });
+    }
+  }
+  /* 门禁关闭后再采集（等 applyNames 重建完 DOM），MutationObserver + 轮询 + 超时三重兜底 */
+  function scheduleCount(){
+    var g = D.getElementById('gateMask');
+    var opened = function(){ return !g || g.hidden === true; };
+    var fire = function(){ W.setTimeout(function(){ try{ runCount(); }catch(e){} }, 260); };
+    if(opened()){ fire(); return; }
+    try{
+      if(W.MutationObserver){
+        var mo = new W.MutationObserver(function(){
+          if(opened()){ fire(); try{ mo.disconnect(); }catch(e){} }
+        });
+        mo.observe(g, {attributes:true, attributeFilter:['hidden']});
+      }
+    }catch(e){}
+    var tries = 0;
+    var poll = W.setInterval(function(){
+      tries++;
+      if(opened() || tries > 20){ fire(); try{ W.clearInterval(poll); }catch(e){} }
+    }, 300);
+  }
+  W.setTimeout(function(){ try{ scheduleCount(); }catch(e){} }, 140);
+
+})();
+
+
+/* ================================================================
+ * ⚡ FX2 LAYER · 强化视觉层（纯装饰独立 IIFE）
+ *  · 不新增内容 / 不改布局流 / 不插任何 <span>（避免既有 span 规则误命中）
+ *  · 单一主循环驱动：旋转角 / 粒子画布 / 光标光晕，约 24fps
+ *  · prefers-reduced-motion 或 document.hidden 时完全静止
+ * ================================================================ */
+(function(){
+  'use strict';
+  var D=document, W=window, root=D.documentElement;
+  var reduce=false;
+  try{ reduce=!!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  if(reduce) return;
+
+  var raf=function(cb){
+    try{ if(W.requestAnimationFrame) return W.requestAnimationFrame(cb); }catch(e){}
+    return W.setTimeout(cb,32);
+  };
+  var clamp=function(v,a,b){ return v<a?a:(v>b?b:v); };
+  var closest=function(node,sel){
+    try{ return node && node.closest ? node.closest(sel) : null; }catch(e){ return null; }
+  };
+
+  /* ---------- B. 光标光晕 + 3D 倾斜（共用一次 pointermove） ---------- */
+  var cur=null, amb=null, tx=0, ty=0, cx=0, cy=0, curOn=false, tiltEl=null;
+  try{
+    amb=D.createElement('div'); amb.className='fx2-ambient'; amb.setAttribute('aria-hidden','true');
+    D.body.appendChild(amb);
+    cur=D.createElement('div'); cur.className='fx2-cursor'; cur.setAttribute('aria-hidden','true');
+    D.body.appendChild(cur);
+  }catch(e){}
+  D.addEventListener('pointermove', function(ev){
+    try{
+      var ex=ev.clientX||0, ey=ev.clientY||0;
+      /* 全站氛围光：视口百分比 */
+      if(amb){
+        var vw=W.innerWidth||1, vh=W.innerHeight||1;
+        amb.style.setProperty('--fx2-ax',(ex/vw*100).toFixed(1)+'%');
+        amb.style.setProperty('--fx2-ay',(ey/vh*100).toFixed(1)+'%');
+      }
+      /* 光晕 */
+      if(cur){
+        tx=ex; ty=ey;
+        if(!curOn){ cx=tx; cy=ty; curOn=true; cur.classList.add('on'); }
+        cur.classList.toggle('hot', !!closest(ev.target,'a,button,.ana-item,.chip,.pill,input,select,[data-n]'));
+      }
+      /* 倾斜 */
+      var el=closest(ev.target,'.kpi,.hz-card,.hz-stat');
+      if(el!==tiltEl){
+        if(tiltEl){
+          tiltEl.style.setProperty('--fx2-rx','0deg');
+          tiltEl.style.setProperty('--fx2-ry','0deg');
+        }
+        tiltEl=el;
+      }
+      if(el){
+        var b=el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        if(b && b.width && b.height){
+          var px=clamp((ex-b.left)/b.width-.5,-.5,.5), py=clamp((ey-b.top)/b.height-.5,-.5,.5);
+          el.style.setProperty('--fx2-rx',(-py*7).toFixed(2)+'deg');
+          el.style.setProperty('--fx2-ry',( px*7).toFixed(2)+'deg');
+        }
+      }
+    }catch(e){}
+  }, {passive:true});
+  try{
+    D.addEventListener('pointerleave', function(){
+      if(cur){ cur.classList.remove('on','hot'); curOn=false; }
+      if(tiltEl){
+        tiltEl.style.setProperty('--fx2-rx','0deg');
+        tiltEl.style.setProperty('--fx2-ry','0deg'); tiltEl=null;
+      }
+    }, false);
+  }catch(e){}
+
+  function moveCursor(){
+    if(!cur) return;
+    cx+=(tx-cx)*.24; cy+=(ty-cy)*.24;
+    cur.style.transform='translate3d('+cx.toFixed(1)+'px,'+cy.toFixed(1)+'px,0)';
+    if(amb && curOn){
+      var vw=W.innerWidth||1, vh=W.innerHeight||1;
+      amb.style.setProperty('--fx2-ax',(cx/vw*100).toFixed(1)+'%');
+      amb.style.setProperty('--fx2-ay',(cy/vh*100).toFixed(1)+'%');
+    }
+  }
+
+  /* ---------- B2. 单一主循环：旋转角 + 光晕 ---------- */
+  var spin=0, last=0;
+  function tick(ts){
+    raf(tick);
+    try{
+      if(D.hidden) return;
+      var t=(ts && typeof ts==='number')?ts:Date.now();
+      if(t-last<42) return;                    /* ~24fps */
+      last=t;
+      spin=(spin+3.6)%360;
+      root.style.setProperty('--fx2-spin',spin.toFixed(1)+'deg');
+      moveCursor();
+    }catch(e){}
+  }
+  try{ raf(tick); }catch(e){}
+
+  /* ---------- D. 启动行逐字揭示 ---------- */
+  function typeBoot(){
+    try{
+      var sp=D.querySelectorAll('#home .hz-boot span');
+      Array.prototype.forEach.call(sp,function(el,i){
+        if(el.classList.contains('fx2-type')) return;
+        el.classList.add('fx2-type');
+        /* 两个动画分别延迟：淡入先，逐字揭示后 */
+        el.style.animationDelay=(.10+i*.20).toFixed(2)+'s,'+(.26+i*.22).toFixed(2)+'s';
+        el.style.animationDuration='.55s,'+(.72+i*.10).toFixed(2)+'s';
+      });
+    }catch(e){}
+  }
+  try{ W.setTimeout(typeBoot, 120); }catch(e){}
+
+  /* ---------- E. 验证成功：解锁光环 + 粒子迸发 ---------- */
+  function burst(){
+    try{
+      var flash=D.createElement('div'); flash.className='fx2-flash';
+      var b=D.createElement('div'); b.className='fx2-burst';
+      var r1=D.createElement('div'); r1.className='ring';
+      var r2=D.createElement('div'); r2.className='ring two';
+      b.appendChild(r1); b.appendChild(r2);
+      var cols=['#5eead4','#a5b4fc','#f472b6','#fbbf24','#34d399'];
+      for(var i=0;i<18;i++){
+        var p=D.createElement('i');           /* 用 i，不用 span */
+        p.style.setProperty('--fx2-a',(i*20+Math.random()*9).toFixed(1)+'deg');
+        p.style.color=cols[i%cols.length];
+        p.style.animationDelay=(Math.random()*.18).toFixed(2)+'s';
+        b.appendChild(p);
+      }
+      D.body.appendChild(flash); D.body.appendChild(b);
+      W.setTimeout(function(){
+        try{ if(b.parentNode) b.parentNode.removeChild(b);
+             if(flash.parentNode) flash.parentNode.removeChild(flash); }catch(e){}
+      },1500);
+    }catch(e){}
+  }
+  try{
+    var gate=D.getElementById('gateMask');
+    if(gate && W.MutationObserver){
+      var fired=false;
+      var mo=new W.MutationObserver(function(){
+        if(!fired && gate.hidden===true){
+          fired=true;
+          W.setTimeout(burst,60);
+          try{ mo.disconnect(); }catch(e){}
+        }
+      });
+      mo.observe(gate,{attributes:true,attributeFilter:['hidden']});
+    }
+  }catch(e){}
+})();
 
 </script>
 </body>
