@@ -987,6 +987,33 @@ table td.hnum.lv4{background:#dc2626 !important;color:#fff !important}
 [data-theme="dark"] table td.hnum.lv2{background:#b45309 !important;color:#fff !important}
 [data-theme="dark"] table td.hnum.lv3{background:#c2410c !important;color:#fff !important}
 [data-theme="dark"] table td.hnum.lv4{background:#991b1b !important;color:#fff !important}
+
+.heatkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:11.5px;color:var(--muted);margin:2px 0 10px;line-height:1.5}
+.heatkey span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.heatkey i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.18);flex:0 0 10px}
+.heatkey .heatkey-note{color:var(--muted);opacity:.8;font-style:italic}
+[data-theme="dark"] .heatkey i{border-color:rgba(255,255,255,.22)}
+  /* ---- 语义色板：绿＝越大越好，蓝紫＝纯量级（不暗示好坏） ---- */
+  /* 绿阶 */
+  table td.hnum.heat-good.lv1{background:#d1fae5 !important;color:#065f46 !important}
+  table td.hnum.heat-good.lv2{background:#a7f3d0 !important;color:#064e3b !important}
+  table td.hnum.heat-good.lv3{background:#34d399 !important;color:#042f2e !important}
+  table td.hnum.heat-good.lv4{background:#059669 !important;color:#fff !important}
+  [data-theme="dark"] table td.hnum.heat-good.lv1{background:#064e3b !important;color:#a7f3d0 !important}
+  [data-theme="dark"] table td.hnum.heat-good.lv2{background:#065f46 !important;color:#d1fae5 !important}
+  [data-theme="dark"] table td.hnum.heat-good.lv3{background:#047857 !important;color:#ecfdf5 !important}
+  [data-theme="dark"] table td.hnum.heat-good.lv4{background:#10b981 !important;color:#042f2e !important}
+  /* 蓝紫阶（量级） */
+  table td.hnum.heat-neutral.lv1{background:#e0e7ff !important;color:#312e81 !important}
+  table td.hnum.heat-neutral.lv2{background:#c7d2fe !important;color:#1e1b4b !important}
+  table td.hnum.heat-neutral.lv3{background:#a5b4fc !important;color:#1e1b4b !important}
+  table td.hnum.heat-neutral.lv4{background:#6366f1 !important;color:#fff !important}
+  [data-theme="dark"] table td.hnum.heat-neutral.lv1{background:#1e293b !important;color:#c7d2fe !important}
+  [data-theme="dark"] table td.hnum.heat-neutral.lv2{background:#312e81 !important;color:#e0e7ff !important}
+  [data-theme="dark"] table td.hnum.heat-neutral.lv3{background:#4338ca !important;color:#eef2ff !important}
+  [data-theme="dark"] table td.hnum.heat-neutral.lv4{background:#818cf8 !important;color:#0f172a !important}
+  td.hnum.heat-good:hover,td.hnum.heat-neutral:hover{box-shadow:0 0 0 2px rgba(129,140,248,.65),0 6px 18px rgba(0,0,0,.4)}
+
 /* 热力图例 */
 .heatlegend{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;
   color:var(--muted);margin:8px 0 2px}
@@ -1820,7 +1847,7 @@ td.hnum:hover,.hcell:hover,.calcell:hover{transform:scale(1.14);position:relativ
               </div>
               <div class="card">
                 <h3>小组排名变化</h3>
-                <div class="desc">逐周排名表，数字为该周违纪次数排名（1 = 次数最多）。红色＝前两名，绿色＝后两名，最后一列是前后半程的走势判断。</div>
+                <div class="desc">逐周排名表：<b>每行是该小组的固定身份色</b>（与小组榜、小组曲线赛一致），底色越浓＝该周名次越靠前。数字为违纪次数排名（1 = 次数最多，同次数并列同名次），最后一列是前后半程的走势判断。</div>
                 <div id="grpRankBox"></div>
               </div>
             </div>
@@ -1839,6 +1866,7 @@ td.hnum:hover,.hcell:hover,.calcell:hover{transform:scale(1.14);position:relativ
               <div class="card">
                 <h3>学生违纪排行榜<button class="fold" data-afold="rank" title="收起">✕</button></h3>
                 <div class="desc">点击任意一行可查看该同学的完整档案；支持搜索、排序与分层筛选。</div>
+                <div class="desc" id="rankNote" style="font-size:11.5px;color:var(--muted);margin-top:-4px"></div>
                 <div class="ctrl">
                   <input type="search" id="q" placeholder="搜索姓名，如：艾 / XY">
                   <span class="chip on" data-sort="total">按总次数</span>
@@ -2263,6 +2291,7 @@ td.hnum:hover,.hcell:hover,.calcell:hover{transform:scale(1.14);position:relativ
       <div class="card">
         <h3>数据与存档</h3>
         <div class="desc">所有修改保存在你自己的浏览器里（localStorage），换电脑不会同步；导出 JSON 可备份，导出 CSV 可用 Excel 打开。</div>
+        <div class="desc" style="margin-top:6px;font-size:11.5px;color:var(--muted)">表格颜色按<b>列的含义</b>区分：红黄＝违纪偏多，绿＝表现更好（零违纪 / 连续干净 / 间隔长），蓝紫＝纯量级（名次 / 占比 / 周数，不判好坏），灰＝0 值；每一列各自定标尺。小组相关的表用各组固定身份色。</div>
         <div class="ctrl">
           <button class="btn" id="exportCsv">导出 CSV</button>
           <button class="btn ghost" id="exportJson">导出 JSON 存档</button>
@@ -2324,8 +2353,8 @@ td.hnum:hover,.hcell:hover,.calcell:hover{transform:scale(1.14);position:relativ
  * 注意：本文件必须在 app.js 之前加载。
  * ================================================================ */
 /* ============ 基础数据（完整周期） ============ */
-const WEEKS_ALL = ['第一周','第二周','第三周','第四周','第五周','第六周','第七周','第八周','第九周','第十周','第十一周','第十二周','第十三周'];
-const SHORT_ALL = ['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12','W13'];
+const WEEKS_ALL = ['第一周','第二周','第三周','第四周','第五周','第六周','第七周','第八周','第九周','第十周','第十一周','第十二周','第十三周','第十四周'];
+const SHORT_ALL = ['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12','W13','W14'];
 const SUBS  = ['语文','数学','英语','物理','政治','历史','生物','地理','信息','音乐','美术','体育','不详'];
 const NS = 13;
 const NW_ALL = WEEKS_ALL.length;
@@ -2408,7 +2437,15 @@ const EVENTS_ALL = [
   [12,0,'11.16',10,['唐K','穆XH','艾XY','段PY','张JC']],
   [12,3,'11.19',6,['梁BL','陈BS','艾XY']],
   [12,3,'11.19',8,['何YM','艾XY','付JY','陈YM','秦WM','梁BL','陈BS','周YT']],
-  [13,3,'11.26',7,['黄KC','罗YX']]
+  [13,3,'11.26',7,['黄KC','罗YX']],
+  /* 第十四周：11.30 周一 … 12.4 周五（5 个有记录日、7 条流水） */
+  [14,0,'11.30',10,['江KY','牟HR','陈YM','周YT']],
+  [14,0,'11.30',5,['杜YT']],
+  [14,1,'12.1',3,['汤HY','曾YC','付JY','梁BL','李PL','秦WM','王ZY','张JC','杜YT']],
+  [14,1,'12.1',4,['艾XY','汤HY','穆XH']],
+  [14,2,'12.2',3,['汤HY','梁BL']],
+  [14,3,'12.3',6,['陈YM','梁BL']],
+  [14,4,'12.4',4,['何YM']]
 ];
 
 /* 由流水生成每人矩阵：行 = NAME_ORDER 的顺序，第一列留空由解密结果填充 */
@@ -2488,9 +2525,9 @@ const QUIZ = [{"q": "我们亲爱的班主任姓啥？（一个汉字回答）"}
 /* 每种 3 题组合各一份密文（C(6,3)=20）。密钥 = 该组合三题答案按题目顺序用 | 连接 */
 const QBANK = { iter: 100000, list: [{"q": [0, 1, 2], "salt": "0STBKQnG7TjIU2J4lVNihA==", "iv": "IdsJgB6VdOwNixuqcA+VMg==", "data": "9mIz5xMXNdvif/RUzKAgp8wedp66c/FDY3Gse4NpIkZZSDV3TkOluWlReLjLMn8izSgH/5Zw3H+eWYu2GY8UX1P7bGnIdDqPHEnbvDCcpla+BL7jpfwpZkWa0DjoT5xJjlzFLxNdvGFoGtXZMJebcYiTyYLfQ7hSw8u11FedAPJnPFZkr6rFxGYWO+oUaScu6qELeNHwATop8u4nbDfKmCeEFBecIIstu+e2UrF31IvsdYsUKJm08cWOWMl2F6Ie3EMiAXSz+1q0FR/+BPCeaVnbdMoMWL7B1z+mIMxFIUJ07pw5h+epTTcD3a96U+CVUPktFBO7Q2n8XCywOICI6Ql4l1ajyL6aSXNZavmWbnxJnpTqzbIdjqNU0LvgTL2xkFOFXozQZneCeZ+fQw5MvAPpbe0NDsI4ry+gFUNzUgzfaqz/2QF/yb5hPK6gsnXirgGnLegVCZNJmJ/ckWWIDNcCA70srfOhhtNkRWg8fdoac9/LjcJnOaL6d0jEEB594wPxF2qveDxdrkTpVH9AVHyqkUHLkIZuzl8Yd9pXlYE=", "iv2": "Nh49BYL7jfbkSGRctRdXRw==", "verify": "KA+npIGmS2EejD5FQqqwrA=="}, {"q": [0, 1, 3], "salt": "Trs0I2kc1vStOL3d0xUHrQ==", "iv": "oo/PBy7S97F2ZSPUACy2eg==", "data": "f9xaOC4FlDOx5Wtu+yYoJXy2YJ7pUxC8HIt5c9KNGMj4aJ71QfpCGrREE6198hNooXkRFduZQLM3jpCDLaZ+z6XUer97HVUOT8NbxiZzdqQ/0F5Q0cLy+eQNLl2YSfk06FJSXOMbcNXMBH44cf4yRBRlqTr1SaA5pfmoUdMYll5+DRUhrd9dwnFIts9vVFGQw1hHXZ8w/Wa/7fAMQTGz1MCz33YYSfzLDe22r262yyvqhmTepk6tx2nb1eFpYRLHxGp5JvM2FSrkt3xcgmkYFi+b1TtfvfIXDBhX1SHcPJm/tMPEm70vzIIr1X+2BTgYwGTIHsvJunJHP4VVnYJf03Cz0tbOsR4qKv8c3ufrn1++M0taguv4kv4tCTIZ/RrxC9/YX+kVJr+2wm98AB2zlF9ipR+ASX2Iuun5dEn8B/gEsG8tVfdKxZE/SwW8wSWGpMRLoQ49HMKKZPt2nv5yenAtAHOGA1cWz0FEoMI7PuhBXNqksEFZbrOY37wrDgXGKImgF5hB3n972SbWVohWfRYxJLJ/wYEj3U++v4gRKsw=", "iv2": "37hESk+TKM5a5CQqGMpySg==", "verify": "LSwsdnFacxI49PGPuQcflw=="}, {"q": [0, 1, 4], "salt": "MpAJGT6l9y530CmXVR6X8g==", "iv": "+RwcimTwKfSPI+WQw0df6w==", "data": "HqiB6dAnmiAgLP80L6DvoYJ8GnmbfVe7OZWCJCQ6I99rhfCDm42cH5MPm3M+JwgrIXap7kJmd5HV59UeXmlBvKeVysXrzkwxbWwGqAmbRDVQXa2o/kAHWwItysal0Y02LsmwCwhsKoop4T4Bp1fBtderxdVBhFSDem7BSz1d5by6kF+G/LclbeoUKD+h6oyx/r38KiNWFliXMZA5/cjcs4CKjkmXHcB+MvjDL+DsYYquDgUEBwvtfHa62c1dhDV66vIOrbvzO5SOshd2DfdNUOdBjuAC94REKLb/GKRy/KX9wEvjoRK5okNEl7VHuSlCEocCOVQdC3k69jGqBp4nLRMfOLNs/ozGYJmlevaYL5p2qwFaENaZbQr6dfH/3g4Ut+7cLKZcfbTijzScQTkARemtipHpDfpjfY5FYOPCncuINEpqxdmFucFL69v4bziXndHAPs8WIkzfYCdg9H8tYr8J1Zh24oSTyhybpjWjidiY6CP/xmocC9W7VQIzNUqcWlmh2jDD4lpyP/mnvP9TYFuibNxeup/Gj9LCmCRNolw=", "iv2": "VXQHHMaz4mCfMB0X/+pPTQ==", "verify": "88lfKUxwUNKCmwuxkoporQ=="}, {"q": [0, 1, 5], "salt": "EqO5Z8KdJ4KepC6XyWxFfw==", "iv": "0xKRdCbj8QIaKRas4eJs6w==", "data": "n9seZMDy2gZf3bLKSODy8U+FarpqmotOvWEbuxDa35DLiVIT7zDt03oK2dWdIlanulRFAZc4BiNyC8ClN9RMShqBZIVhGjlegp1j/mjnWGW8b2zf5kpm3EJvq/3Mj7gLyV+csWyb/N3cCIKjp9ZVtNOKl98B2LiyjDTaYYiA41w6fxsmkhm02nFNhApK5J33IdO4yp5G+cJY0y/gtyJmQdN6h8/WNVTX9RgecvFAH+PUTBEPHeN9HJUA1oP201PPyDZhoBZt0idb1LdiTC0cToeZgepLRR1E4NZVAR6Q3KLkI3FNXw13BMGMV9lAVbsXY1GZdTVbiOC62pdlOWRfR4EF37TkXkfiMOy5z23YozF/4DNOxf5JUKFEhZeEXvpDr/ObMFb8gelVxdx1XKlRsocIK6mVqAaTKGWQcYGXTAx1rmA89llwczZ4PB+9SpIrTL/M8bLlAsUFfeBlMY9L4RkJ3XXU8vMoFOshPQGqZBX5QEjNhDLT7QNhYle7oWxg0LyW4nj4SjPxPhDETHmKqgN+u0U/zKAqVhcWaXlCP/c=", "iv2": "Oelgan2+JOOEJ7Ogkb5eig==", "verify": "gvDFNZSHBMEGiY5qdcJZmg=="}, {"q": [0, 2, 3], "salt": "h57EM1mqrHE/N3DeGtSKmQ==", "iv": "LQGsVz+/I+mwC9WX0l4UOA==", "data": "Gt3+DFiZuQ3Yr14YQzQpzJO4vcPgPlFlIgqFYLTvyCKl5lGte8J9S0hNm7+LnnRnHmtdM2XNBLLTkGOgGyJLE1w+3fENqFvvfjt5cUobnqOQ4H6B1GTO7uchr9TehbxDJ3tUCY03VA4/LnWuT2ZDc2o2S32M4dthXXw0W4bISTlsCpKQoWdLyG+Uc1pTF4CQQg7WKGpKRiPla/L6P23QgusWg5CfU30/UUN6EKLXQtqlaahkrAWFfgx48Rn6pGYlFDNZgnUhISDZQXRbctRWulJSuthSelNth8qcBTB2EhqsKDq5iuATegk72FAbe0V2A5E0C2qyFm5H5rGBbkNIORGoq6WXWoUDrsPG15bM4oTZjt2Ku7vlWQsEkdirNHDSeXXBGwnx+sH7KsV+sn4lvk/RgYMB9xAECL8l/InrGDuvYrLSvFdQY6R13ZuPS6yq+W6/an0Pz2eBt3pIam4E2Qnw66+Gz7vLWfCPcK/nbMEVV89gnKdMeDNUbOpsufUQsqIZzSgQs//dXzQJWbB/X4j6vlLsyUkyUegbCB9v5Z0=", "iv2": "4m+yYjhS+9n8HhTJGnLRxA==", "verify": "jr39JP8Fs4k8Ub+rseocpA=="}, {"q": [0, 2, 4], "salt": "cCfSwsmo6rveaTx7YjYV0w==", "iv": "aFa+Vu/EKVZFK8ZJuF+S1A==", "data": "FzHz3mX2r55Br+N7gdoXOywicsJOvT0pVScE1HnOx88xtZoaKLoubQ01axEPW5FIaSwEKRJVGOU/w8VJy08xYdqgiRxI5jPL2U3hG4lTYW4+LAetSxCX51etROrwPjQSlH5s7ZvmYxyZyWeE5el8Z/b1bpLaNFsFOMLgcMx6UHJ6KJcHnpTXBmeZsaNi86DtfMRk+Zy7ez2Old4fw03sCB37W+JdgV2y0+O9ZdAIySPFqCkK9H08cL37qyj0DUHm0USND5UtVdmnaxJY/T9EOp5aYCdZC1M76YQiWaFRJntqYP2nAh9lYGWJzRqcK83q5SjF2sxY3PwLffKUYFprrvrj+dOSB4Qsa3njupvZDwAgpuHWYkxFz9zJuUnero6BwFBcMSQ7EF77gtstn/vz2Xr0Ib7Xm4ZGSNLDAQZ1EkJmPbaRq0BhC4yzdk1E0KNLnaAGLZZ9HyDHqQU2Qkvrl/PrFzK8CXPh4+HadpZTzfCVSiFvmteqCFH9uMW7VqY0mFCtQUs/V9ZgtVMDJAp5zRSKIkv1z2xuqgRtYKQlYOA=", "iv2": "PY+fqRJgoynA/GGRi6CjPA==", "verify": "hRt3D1yveuMcXMxuLuPZEg=="}, {"q": [0, 2, 5], "salt": "+UPBOXweTYd9x5nFpYKsiQ==", "iv": "4OeNA1zOYn9ZImpALf5Grw==", "data": "kgVESan50WGypH+iU/O1OW0P47MOJKfxdOHi7l6r2BrUKfAPK2POLO4QO7Cwh9kc+vJ+VRnV3A49vJDXpen5dIxC2Kc11W2tZorb+taf2bOywS1lPp+DJPWjtLOwqV5luEB3snNrClhxzlA2f4QafxpQpt8a0XidF+qPgMxcOU9B1c3/wOA2XoWmjH5I08ocjbkoSMnAZ/d479EiZpy6qSqQ6UQ03l+4w890PwK1cQ4XLU3ETbdZQb0kGdfeaVX/O7MY/337tS4iX7LRxm3DkolqmUKGeHKlkvqU5IP3ZZbwVEUj8ZcrD3kThE2ZOexw7yXYd+Dh8YasysMa9R22Ojb7cbtmGgNPmtcL6Dsa7IbKHUd9bjWN25fYnjBa6DHV/1ViCOg44/+Q1CSFZMJZul8P8/N+8njX2pGv6Gv0jhaXfzx99M1IcEs1J7YNdrasBBX3DPF1Y/smSHMK7bzU+RXzR9VE4it872ZQLW5x2DIOim5LeUqLhi59hom0P2gkr+4Uzv52t6GK6bTI2342bmvH6emmQBOJnYi/2dbH7S0=", "iv2": "Kvcpvc5UPu6uCM34Bgw3yA==", "verify": "AhZGfJ6wQ6zlrxOgDiPpTQ=="}, {"q": [0, 3, 4], "salt": "Kr8wB74dg56E3Sn8QbHd4Q==", "iv": "lF03dUa6hAuj+RKIK5skcw==", "data": "GCsh39i0cU+rXrPz0Eu1kmMm/AiMw3J7Cl9Vu214q4XaMp6B92AIWzZf5wv0duFUsNKo0h4Tpz1uQ8MjJyDI2UTkUCEHbWC6F0M1qUp5kwDnBL5CeDTeFe7LFrOPx93OH55qYDZtuBbdUuN7ZQc48gTPN/iF/auFLBPnThgEIMid21+ZYOiiCrsbV+jKixqj4ZK/fK+Zjy7ovXHcvRKH7T5IZSw+NdddStAQpJ3pBUHhGjFptwE8mgvWXkbdexNyAr0hjDufFc2+ij7afdJ6YL41fiMwcYnY4XoVadzRqIHDIii3IxamAhwu2ON42zRltKWiV3+0/3DgcCSIJqVD6ceit0sCQA/MaqbYHU+UbWIdvFuZQETFe/lG0JAUWCcY4YwF/nO1dz8391ZXE5ytaBG2TclJgtgQonYNoNF4LLANxaCighayKNw2c7OaGihoyGJ17VZCYfCtR+qOlNRRInom2OtFHfunUaqfQkEou5PUeFW9vSKa96K+n5zKbhAt+3r9vwrNWd5lUTV6z9X+KsGM9RLV8rwpjNtwa+nzxBI=", "iv2": "bFyRoJGPRCZLHz5AtkNk9A==", "verify": "CQWU0ITeuipTsnvAo5yqsw=="}, {"q": [0, 3, 5], "salt": "YGnVk9ga/af/M8kGL14sNA==", "iv": "b4ggg2vBdDr6oqRhzlRSTQ==", "data": "PHY9bsdvE6Gam6P5Wn7wnFQpHP5hJURZD+nXqxCErqCxqFAsJViIsrlG715FFjMvX7Rh5eFdXUx2gmXrGtVHVMOcc5H5TfgjyGqkvQVQbTLHXIsviGa3153mn7sPneDjv0+cvXSXZrryul20RlTQzt4UmGPDzfsAJ6jbXPk4KxNpEI9KO+3DyezI1VLSG+n3Whxl6BBnmQgu6IgdzFaRe9yeHx7FuK9Hc5A0p0Cc11t870jpaAsfUP+k0MDGvq9ezmUwhyRwtzXxfiBNMLx8HLp9F/FgdpZlE66FPiC7unnXOzQ6kEb0otwltTHwdmMu3Wp+JBmo6QERbp4kHHpv72G/k7FjxZ6N5nEe0gzIhLjaohz7yVr0gamGTQ8T9vJzKfMbN7I0Djp8J/4ovKxBfRXLUKaDkSt4LWAhMX8B0LKz0QwarenkW3Om8xvXAKvfCzX5BrAQHkinxZEJXIDrmc5nXtZhzhAtTu62DVfdolzsCJx4YDflywl6bCHVHXMRT/YboDIQ4U5mqZHve1hszbi8V7FGN8Cm9ccKdps5fbg=", "iv2": "Eq0H6Q82xUlhX9cMTfukww==", "verify": "Cd29lK+4s498Ew0mI7yoGQ=="}, {"q": [0, 4, 5], "salt": "vo77/sIyAJYjXf2Cbr9L4Q==", "iv": "tFl2VNja5mcPhgqi1j18mQ==", "data": "3JL37lsO2ORaQYgymXuaiV6VHmT2Wt6nZn1V9okewsBuwh6xrpNmDFBCCohm+EIjZOOPIe4/FFfW9h5embovb7+nTLbzv6+H5jJxCZB/QmpM5aWMRfWC2vnsD2oJuABRwITVG2BnI6TltJCO9fdvbiwB0Zehg0RNBzTiCbxLZ3ECx9UQNeXhKFEqYnT5Bgn5kVfMoL8F9Vu5hSJr1UuYvlpX4X9vKKJVcqGEcgIhq74g5QD+h19yRSVWkSRKo+ZA58vDtvYx1NVO/dUqbURM27Dxtx6+sEFwOdmacAzN7ynRP7AhspDT2FV7SdAYa4+UifjEpoSb8cHRC/4r29QEJHdTwIC8AUqtALl7uwLmdclLB2xg2ijjH+a3jwb5I4HZO0FW2ve6QgyxqpYmNnUPP1q9yoHoWTaA1n2Pz3xZ6aGiDSfseeaCXTGNI3nNeWoYjzuOvkYqPdh8owQAzDCKFCdqIjqFYaSDWThPgNnK09o2RCXpuz46Q/IqWtheMjQXln+zH1kXbsc6tb6cThaP8PRPdWJPUvmnQgd2XHpebc8=", "iv2": "y1uj7yWP8HosyLLeL27BBA==", "verify": "sqZu05uwlAWcJt26/kXdgg=="}, {"q": [1, 2, 3], "salt": "9/ePkRXSnmZ/GicdJusCzg==", "iv": "plxJkdsy+S2nfE7GhPRiTA==", "data": "O+CWzfy3jT95fFfxmflvqTxSthn2ZfMZk3QnDxQnxYN968cTvb2QzWF1G45UR4LXpYv6T0OsB3ZaPxMpD5xGCuMGwqb3qeLy5jhAvwfdy5JD+6A6wjsPztgi6H96xQivjqCI9XBk1Q4Fph/2YO+Qdof3IfUk93laCwsHdNaEUZh6prWuHqttPm1bVK+updU3oSXg/kiIxkjNj0Jl3AhCuTQ8En37J8EoE1Cy1eV2flqTAwqYN1iKYVuKBbWpSj6kJ3M8wtqCpV6hVUTZLoqNaL9XxzK2mhA22zKGAf9+CoUUQdAnVlxv7+CQywDfJkeDjiLK6kiBsZD2BEtD1kKswr5JUDsazocnjEMLVJR7vLXw3hRFLDfCJte0J+rbv0reOf+W0LiwU/39TOvhDOQ1Nlw9RuVJ0gDfCqb2B/Lth9Ct4qtuZTN303WsAqxbSnb2U0mWjlTqYuo4E/JYFWWwCPPDWsuf6sjzpNTDKS67TUKZvUgGBknip42IQs3mRhBPAMqig7bVgHkm2Gv38Hj8mJWdTRwU05sqoIrozeYrnDg=", "iv2": "POJtQS8w83oIf91TbELoJg==", "verify": "KC2uJHLhlez4IS9hFtDN3g=="}, {"q": [1, 2, 4], "salt": "zkmm9ltRfR/yvrGL790wDQ==", "iv": "fjiW7M1zhsHFzZ++QXU1oA==", "data": "RRFnxp94VM7CKTv92O/SjRqOkN0Mi5J3xOnkdbLFF6RFEb8t45NQSn6JIxNvu426aphL4e6Zh/rgYUzMyIm/lCMMVnnPaP0eKdA4C4xD7h1MIc2i8NgDUM5VPM1Yv/EpAS7xgZ1SnWUnECyR2cy4U8qRX4mxRPhqteiG3vkKnTbmjyaWQsilyYZaDDnQdgfw2pve44MwAcDyg1GWVknA8wxX3ubL8GeSLve0lc/NO0OejHDziZqgKSuH/XXszMvOEbX44rSoWyvqGbd4LrY3anW81AdVT8WLbVjhdTLT/IrNjl2K1mxM2CQ4m1Zri3GIZpaWmsKjPv9r+IMCAliGV0DzPjyjtMa0ZMCdrZUjIkYHYEPTj+PVXrrrovxRYkl+NqqypLLrxsuCu7UBU6afLLBTYNSYqJV42sVuaFoIuhDRaejgUGHSTIFlPy2kEFFx9GTlDb2+377F7CRMhD8AORhrZ7k1bjZxOp6UUwU+ikuWo8sNzbeKft6tLXFWs2X++LkQpDqgAn2PscouO+aJazGhuzioqnoIpk1SrdLk9Wo=", "iv2": "1QCx+9jEqR8TE0RBi1mWIw==", "verify": "yYa8av2AbWdijNm1yjqXgw=="}, {"q": [1, 2, 5], "salt": "r7D+7MpXgsxlqAbcaraeyA==", "iv": "R5HDFBUHnixJEdKHU75xOA==", "data": "ZSGPPZJPuAi9nW8c756+TVuJhcR7K3BpSwlXh0t6rx8hcad77NK4BMoGB8RHsqzYStT0diwckix7nFwFldkgL5/5b0Ro9C6FjNz8beciktH6TCiiOxwwaqU8x5jwDfF/OZxLwjLElaWJnufEBI6IUVb6L14dUET78pTzHOlCLTTsAy5bzQZ7lRjStI/SP4GbAy9QGqlRuDUT5t1k3AAe+xb7yrJhr7w9WiN4fpluxwaElDO80jHlxQU0Y366luS2vt/FY+c6JrS9cTlMNUS65NK8ySw/GaKlJGqsPFEjWQPnw0COsMwARpz7h29FMA4XxwAZni/DwzZeiALwhfs1Mvd07jKKObEucz2Obo4+E1nNZW1gJ/KfujcgDF+6sjNAz+ZR3fEbQOZJLO3yNWv9xD4rxdF0yI8dw3oQSY+NAOLsWWXeBEsQKTEgaXyVm+Esi1V14GswoanyvUfQnH9PNdxr7/xdROT1NGZNp0e91uj/1QfPKWjD33AD1uMcQPgZtzzbHtiuWGTVEY7oOnW0Fgs4WA1EHFFdy0+KPTGvxd0=", "iv2": "iVicMA78KNPzpnNr/CdzFQ==", "verify": "ziZKKewNmdZ9RToGv2MkDQ=="}, {"q": [1, 3, 4], "salt": "/EDD083oayJbgWarsiHMCQ==", "iv": "RLQHIvhBcUeuv+EeYlyRCA==", "data": "fMtwLyOktfS7XWB4V3CXd+0/z8xIgqEhANSLdoEPRcx4BLS8vPlsk9mDt/hJVnzn/3pl0ncelvnd1AkGi1+Up7+gHuacrrig7aTHWvo8DL1T9dS9yb5xyCOBpOLFQkeJGMITWKZDZAKP/0Hpp234GxR76bv27HVEJbTIJj8DOpVAq5S7ps0qk8sM2hdNmTOH+YfJMIhpQt9vATHQPDe02LioBVryjgrvRRov8Snqm9wSCAR1YXS3OglwXLtsAbcZhK1LZrJSHbPkKbdr4cukQxAIOUdAizKYKrJsUXTT0HieTbIAlgCY2njmv6d963knhkUml48dcEiHoy7jANVjAnJToOpKtUCDmMPwzc2Ww8Ka2EEH4FghwD8ZfoBq7C7FveH9SOvFaGa3rj38vnZ5Xl76BwokGSRrFhxDEXsErpPAHVjgifoeBH11+QyawpqjizvNUFUjLpYmSvbOwZTIH+iVIOGBIoGkcScXJ0zxFGv9j+H0QWFk601kPgAV0saySa56IY+kIWHWDilS6iHdZkYrRTGCewYopB5olnGBjzU=", "iv2": "lgSjx/LnAQdvuMzKB+pgkg==", "verify": "5SlwBbYQ61PIWR6RKjJmnA=="}, {"q": [1, 3, 5], "salt": "yklJW23OEHDfDqhuFEd8bw==", "iv": "atCkjsh4AOQRL7p43+aa6w==", "data": "/SBKWyTCcxy/e7cNueZ7/FBYNPVxybF+JobDW98XXVlMl/ViXJOQPVI6zsv2RMkJNoLVv5pUw2uG3W9UcS/cPl6Zrw0l8zEcYLzQC3xWEW74Q8l0EGFF9+0dVIXT9+HbP0GDCpqRnDZ/i+ETSK4gvGGC1RI5mbePIIRAR6R/Iii+BNxDJXGWpbcsjep3GxYFeSJKWtlvjJIlnUCJBLKwlZgSONoTD6KrZbymgHSshv+qVD2sKNZoLs96zJGguwvq3XM7S9lLJaSp+b2GZtwgFlRHbuASfzESmGCr5WeiB8hL8XaU5iLdmQUZhBTHFdyBhBMWSEIZKI8f+vxVr9dxoqU9PesIWcA3TAxPwyBQzh4KPisiYfQu+XceBikTcagc6VuAqW2r8ThZ2KlMsGZSZRSqtu6OtPR63K27G5shm1pedR7T2BVVTaKlgcocd3TAMU9cM9uOEE1SnDsgbgO35YSqTyz7ZXZaws1O7L/vQhBzIDVpVBdnBgxzWvqre1nLpYqhbFN8zJb1Brlyj1cHzk+Sb9+jckYw4skAx575p1Q=", "iv2": "PBCbe9A3UzbzB5VTyPkolQ==", "verify": "i3IKmbfu3rGIjm6bCl/yKA=="}, {"q": [1, 4, 5], "salt": "YYsSPUwQiRiTVMtdPIDqCw==", "iv": "s9V4UQuWZBewjFTZKbBqkw==", "data": "bnBJW6bWg/GbuHF74Ydx9NGkiW4U7kv9NZ/mtu0YvjN3f7eWGVIskiP5xqE5jjM0oqKQ50c9fDCAXZGAPLWmrgV3v5T+Bz9X/rL6FPLy0otFjM/6atpiU+xfDOetYRzWKy5Sb2w4AJuCQ2aioFjG+9XuUQEx9O4p2mUI+F1jHcUH3egCKRujif6VSND33077fjqIbC2XExy4RGnVRpdjANrKRnvnmQ2R+sFxKoqLrZfZaSD43ddNjJPSc01K7rV9Gxj+HKCvMXxnZb9EWo34dcLAtj1nrix+LG3jwJgvgSmZ3jB7iog23DlFTXQjZATmsRrC3IVwtvMcmZxMZ0ZvvSQ4p3Rjg+sSamR1lvXB9WE53ukonRRVGIIhHzkXPdjCcd5xuLoeXvYTQapuH5DbcdWPym8BjlGhCI9Hqmh3sIc4hl3o4mYk+a7mLFRNy29kAuuxjx6WHuo81t5d43kfXKfPOV+uOOK07oytryPht4j31gi3dWJ871JrrQsDI//eaAoeKtIoTKf79iD+rknwqkukOymhUWMuqPEeXtNS9jg=", "iv2": "BciMAgM11U7Qlu77MX38Ug==", "verify": "fmvh5aXpe1Mpv9nDSLKsXQ=="}, {"q": [2, 3, 4], "salt": "W3XYRxqPfmFUbCTauFQbaA==", "iv": "Gna8W+QB+rhmklhqPxIGRA==", "data": "GzfyjkfFG9uv8QCUdnz/dmqvT/jnWCyeoiW6OfwDQFCBvODbruhIin+/jbOgIkBQ1mq72aiMtzV91gPinUPArEClkcPEepNEyUXShlpUQKJ+N0AE++ZNraN+qU2RLofSrCHqVYgtUNOC4UJnJTMNswgeqhjAH6Jph/J0hRYHjixKlwbUawrmrsSMM/EGN6I/csmCcI6bpaTKgeImYBxa+CC/RSdqEgPv9ZZH5Gw53CFiE/o063LhtBqb9E2ZTjnFa/heXlxi0u3Wfqhq4OOTsxyNrOFgtUjg1yuilZgnrf4bSmC6bLPa9RRv4F98kOc8dIuUPrSnrsN/t+AKxNoubOkO56SEXNEb43zBWT1fx5qbnh/TiGzsOoSLnkkfcPBIW0z84Pvv7dDAssJFMgpQOEnOy+DusOOZ47IxZaQDM0oQB7VQ3wmp00GjY6aJ23DP8Y3dtV12hepxb30ApOf41WdujR7hXps/c1R4n3PCGkjWRQ/drrydARLg533cT6Vk8hQfhEZTUgjnW9lJ32BFLuy6ndy65q9GsEvKmwZmWBM=", "iv2": "3UPyl/XAZ6EB3tdJlvHCCg==", "verify": "HFOYLliicE5l7rD4E2cYFQ=="}, {"q": [2, 3, 5], "salt": "NDAnQ6QO37JT+DopAzHISw==", "iv": "vQ75ZWEWh4UkwqllwjET/Q==", "data": "k3k3hA+XDBGgny9DgHBxRui+M7NTTmgYofl4HuMS2MW8KlKpeT9193vRhSnpH9Nf9sA95UfZ7e46TZC+kvTctpT2ZIbxPsmsOb+NJZTIitOyWOqmhMXYy6v+A3Gzu31e92Q8GOIpiQ8vk7Ca1d8KANQjoab4m10VWqMLCLUzjv402khlAwG++hKTSyeTu63fYOZ4yeeUlPr5H7Iahozsb7HwSDURaQf9osJhMWQpradfJK1uR5blaZp2V9wXhN3hpkPoja+ottIIyT1UVDNKQMWBcWsuM7uk/S0oOY4tXRWWAUZ+BScQVGoy4JO8RQXwVnUtH7fN6YHBnaAHsGQI/D5hW2Iz2EYKEexwAztSLPYRivhId98n86Bxr3JWxx12D2aLzcZvYdNfSWxmr2Wx9+re34hgCnuY5NiqzpId3BEeyQVpWaeFcC9EoGz48rXJCJtt6wSCSg7LNDomjekue5xiO0Oxab6lTkwegxONfEpew4iK8CZd/q1CVYFwmhboe6V1sMYzlIJZ3T4ziHO5yq+QBRZDdpb+ciRD4AhokEQ=", "iv2": "xoSyg8k31dSXCDA2frxKHA==", "verify": "Km7Tsze/P2FC5q2hRhJm0A=="}, {"q": [2, 4, 5], "salt": "CyqRGPZIZ6s5NcsHkhLLpg==", "iv": "bQno0sIfWRwvYIGJzujEuw==", "data": "smn/6/RIrStD4fZgW0om7JhG0MHqP75rAEfgnP/fwhtsfKoYFXUtZ6tMjz5hvXLe2qjkK+AgXyTn5WWjNQLp21B839Sdch/0DcHVcy+6P9rYnhugBComzxdC8e3iv9Yt35fRkICa8PLg3ueL6/OL437ZF56OUvaPK9S+N+snW15KTry9wWsOLVAPFKHM9b1fKZXRZx1eFn7iF36X3e8k3wspVR/OwaVAx8vWjwv1BHGlzbkJBlYNmFg9ocoFR506ffPJjWSADutI0LaEwssMFnXTPo6MPgcNfk9wDwzu4VvkEsbQc2du+rZOYEIssmLHv4lWXkpDsC2GKB2bMHVURf0oKxonGS4R1UdEg+thRcagaV2Tux5SG6NGKmDi0+TspqYzz6Dc8+zISpja4NoUQ3NuuiVjNsc+9NekM0xr7d/qL1YJTfcN1rnTj8W+2WON0yDYykzttW1ACp5Z7TFy2HakqOKBo34+adYo0Ay22BSsJMslpnczCgL4txOv1HZYIJvggHrzSJMZOJHppjTkV9BzIufHqtk2tv4E3zWQbFY=", "iv2": "+iORi1SpA58SOoPlYACUwg==", "verify": "zn0BwqKXhDRazllj7Q9emw=="}, {"q": [3, 4, 5], "salt": "dTOMIXT4FW/nepdCum6qgQ==", "iv": "eW86kjMEqKfVHVGpldceog==", "data": "IZnBZV+EJesa30f6SntX99AFzzflK1v4Zo57o0ScjHTvK+FPrZPhl48O+5zbbIOJpqtkVMGGNHCj9Lzx6Qc+9YUrkIoXJ505hMy92/cHzCGNkRPTBQyBZrH4nunEzqLIlZSV2D/22pIx5yECE9llqs09ua0ENbSxjjvIzXG8mV+6CIkSOWUlTfLVXSLaIioHN5VpwBWMXojLmgMZ4oFBKIQT4v/ucTpS/aoj3qFHmNb/Gi9uzKBWoZBIYQv+eBbMudJDIAAW3ZxMuCh1LZWMGS/uvoohvZ0kKD+wNpRWvvmgsgzRS9vsHuqQ3/68UmUfmJlpQ6weaZaLvUiM2k7B/3oC9hI24ddqNAi4c1Q2chv7NgC3O6YDWprw+J/36uY1xVKzM1adZood/Vqjl7aw8GDYnOEkfLX43hBiFZ/lUzKWUG4Xk8ITFYF5Hu1fglNyghjAFxuqchkknH/yrRgyOoaA1lCU3n0Ncofe/Xi8N2EwhBsTl6aaNrZvY1YIBM5TwlBzrN3fuYiDfg2kh+3eLc/6TiuilNNapqW8fy9WeQg=", "iv2": "5z2ePSAjyENzZaGI+Rb62g==", "verify": "PkjSqUakjV/Pf4FL55hl0A=="}] };
 
-const STORE_KEY = 'classDiscipline_13w_v1' + (CUT ? '_cut' + CUT : '');
+const STORE_KEY = 'classDiscipline_14w_v1' + (CUT ? '_cut' + CUT : '');
 /* 旧版本残留的存档 key，启动后一次性清理 */
-const OLD_STORE_KEYS = ['classDiscipline_12w_v1','classDiscipline_10w_v1','classDiscipline_8w_v2','classDiscipline_7w_sub_v1','classDiscipline_7w_v1','classDiscipline_v1','kb_visit_v1'];
+const OLD_STORE_KEYS = ['classDiscipline_13w_v1','classDiscipline_12w_v1','classDiscipline_10w_v1','classDiscipline_8w_v2','classDiscipline_7w_sub_v1','classDiscipline_7w_v1','classDiscipline_v1','kb_visit_v1'];
 
 </script>
 <script>
@@ -2888,6 +2925,20 @@ let S = RAW.map(function(r){ return {name:r[0], w:r[1].slice(), sub:r[2].slice()
 let BAD = S.filter(function(s){ return s.w.reduce(function(a,b){return a+b;},0) > 0; });
 let RANK = [], TOTAL = 0, PEAK = 0, weekTotals = [], weekPeople = [], subTotals = [], subPeople = [];
 
+/* 竞赛名次（1,2,2,4 制）：数值相同 → 并列同名次，下一不同值跳到它的位置号。
+   排序里的次要键只决定显示先后，不再把同分的人拆成不同名次。
+   用法：tieRank(arr, fn) 或 tieRank(arr, '字段')，返回与 arr 等长的名次数组。 */
+function tieRank(arr, val){
+  var get = typeof val === 'function' ? val : function(x){ return x[val]; };
+  var out = [], last, rank = 0;
+  for(var i=0;i<arr.length;i++){
+    var v = get(arr[i], i);
+    if(i === 0 || v !== last){ rank = i+1; last = v; }
+    out.push(rank);
+  }
+  return out;
+}
+
 function compute(){
   S.forEach(function(s){
     s.total  = s.w.reduce(function(a,b){return a+b;},0);
@@ -2908,7 +2959,8 @@ function compute(){
     s.streak = maxStreak(s.w);
   });
   RANK = BAD.slice().sort(function(a,b){return b.total-a.total || b.recent-a.recent || a.name.localeCompare(b.name);});
-  RANK.forEach(function(s,i){ s.rank = i+1; });
+  var rankTies = tieRank(RANK, function(s){ return s.total; });
+  RANK.forEach(function(s,i){ s.rank = rankTies[i]; });
   TOTAL = S.reduce(function(a,s){return a+s.total;},0);
   weekTotals = []; weekPeople = [];
   for(var i=0;i<NW;i++){
@@ -2957,31 +3009,78 @@ function heatLevel(v, mx){
   var step = mx <= 4 ? 1 : mx/4;
   return Math.min(4, Math.max(1, Math.ceil(v/step)));
 }
+
+/* 全站表格颜色图例（按列语义分色，不是所有数字都按「越大越差」染色） */
+var HEAT_KEY_HTML = '<div class="heatkey">'+
+  '<span><i style="background:#dc2626"></i>红黄＝违纪偏多</span>'+
+  '<span><i style="background:#10b981"></i>绿＝表现更好（零违纪 / 连续干净 / 间隔长）</span>'+
+  '<span><i style="background:#6366f1"></i>蓝紫＝纯量级（名次 / 占比 / 周数，不判好坏）</span>'+
+  '<span><i style="background:#242b38"></i>灰＝0 值</span>'+
+  '<span class="heatkey-note">多量纲表各列独立定标尺；纯次数矩阵整表同尺</span></div>';
+
+/* 表头 → 颜色语义。
+   红黄 bad    ：数值越大越「不理想」（违纪次数、上榜人数等）
+   绿   good   ：数值越大越「好」（零违纪周数、连续干净、间隔天数等）
+   蓝紫 neutral：只表示量级，不暗示好坏（占比、人均、涉及周数、名次等）
+   发散 delta  ：正=红（变差）、负=绿（变好）、0=灰
+   跳过 skip   ：行号 / 纯文本列
+   同名表头在不同视角含义相反时（如「最长连续」），用视角 id 消歧。 */
+function heatSemantic(head, ctx){
+  var h = String(head || '').replace(/[\s（）()]/g, '');
+  if(!h) return 'bad';
+  if(/^#?$|^序号$|^No\.?$/i.test(h)) return 'skip';
+  if(/^(同学|姓名|日期|星期|名单|指标|说明|更优|检查项|组|走势|主战场|学科|小组|高发学科|高发星期|首次|末次|最近|最近科目|首次科目|单科之王|组内最多|最活跃个人|最活跃小组|全程零记录学科|周次口径|逐人两表对齐|未编组人数)$/.test(h)) return 'skip';
+  if(/变化|环比|增减|净变化/.test(h)) return 'delta';
+  if(/名次|排名/.test(h)) return 'neutral';
+  /* aTimeline 讲的是「连续上榜」，越长越不理想；aClean / aImprove 讲的是连续零违纪 */
+  if(ctx === 'aTimeline' && /连续|最长|最短|跨度/.test(h)) return 'bad';
+  if(/零违纪|零记录组|未上榜|本周缺席|连续|平均间隔|^最短$|^最长$|^回归$|^新增$|^累计首现$/.test(h)) return 'good';
+  if(/占比|人均|涉及|周数|学科|人数|天数|上榜日数|活跃|出现|集中度|^数值$|^有记录|^逐日事件|^跨度$|^前半程|^后半程|^前\/后半程|^累计首现$|^单日峰值$|^单周最高$|^累计首现$/.test(h)) return 'neutral';
+  return 'bad';
+}
+/* 视角 id：从容器往上找 ana-xxx / play-xxx，用于消歧同名表头 */
+function heatCtx(root, tb){
+  var e = tb;
+  while(e && e !== root && e !== document){
+    if(e.id && /^(ana|play)-/.test(e.id)) return e.id.replace(/^(ana|play)-/, '');
+    e = e.parentElement;
+  }
+  if(root && root.id && /^(ana|play)-/.test(root.id)) return root.id.replace(/^(ana|play)-/, '');
+  return '';
+}
 function heatify(root){
   if(!root || !root.querySelectorAll) return;
   try{
     var tables = root.querySelectorAll ? root.querySelectorAll('table') : [];
     Array.prototype.slice.call(tables).forEach(function(tb){
+      /* 自带语义配色的表（如小组排名变化按组身份色上色）不套通用热力阶 */
+      if(tb.classList.contains('noheat')) return;
       var trs = Array.prototype.slice.call(tb.querySelectorAll('tbody tr'));
       if(!trs.length) return;
       var hr = tb.querySelector('thead tr:last-child');
       var heads = hr ? Array.prototype.slice.call(hr.querySelectorAll('th')).map(function(x){ return (x.textContent||'').trim(); }) : [];
-      var byCol = tb.classList.contains('jtable');
+      var ctx = heatCtx(root, tb);
+      var sems = heads.map(function(h){ return heatSemantic(h, ctx); });
+      /* 定标尺策略：
+         · 透视表 / 明细表（一张表里混着次数、天数、百分比、名次）→ 按列独立分级，量纲不混算
+         · 交叉矩阵 / 日历（所有格子都是同一「次数」量纲）→ 整表统一分级，跨行跨列可直接比深浅 */
+      var METRIC = /占比|人均|连续|间隔|累计|总次数|次数|周数|人数|天数|跨度|变化|峰值|活跃|涉及|零违纪|零记录|最长|最短|平均|集中度|上榜|在榜|出现|数值|有记录|逐日事件/;
+      var byCol = tb.classList.contains('jtable') || heads.some(function(h){ return METRIC.test(h); });
       var groups = {};
       trs.forEach(function(tr){
         Array.prototype.slice.call(tr.children).forEach(function(td, i){
           if(td.tagName !== 'TD') return;
           if(td.classList.contains('hnum') || td.classList.contains('xzero')) return;
-          if(/^(#|序号|排名|No\.?)$/.test(heads[i] || '')) return;
+          if(sems[i] === 'skip' || td.hasAttribute('data-noheat')) return;
           if(td.querySelector('a,i,svg,table,input,button,br')) return;
           var v = heatNum(td.textContent);
           if(v === null) return;
-          var k = byCol ? ('c'+i) : 'all';
-          (groups[k] = groups[k] || []).push({td:td, v:v});
+          var k = byCol ? ('c' + i) : 'all';
+          (groups[k] = groups[k] || []).push({td:td, v:v, sem:sems[i] || 'bad'});
         });
       });
-      /* 0 次占位（· / —）也算一级：铺成与热力图一致的灰底 */
-      Array.prototype.slice.call(tb.querySelectorAll('tbody td')).forEach(function(td){
+      /* 0 值占位（· / —）也算一级：铺成与热力图一致的灰底 */
+      Array.prototype.slice.call(tb.querySelectorAll('tbody td')).forEach(function(td, i){
         if(td.classList.contains('hnum')) return;
         var t = (td.textContent || '').trim();
         if(t === '·' || t === '—' || t === '-'){
@@ -2991,17 +3090,24 @@ function heatify(root){
       });
       Object.keys(groups).forEach(function(k){
         var arr = groups[k];
-        var mx = 0; arr.forEach(function(x){ if(x.v > mx) mx = x.v; });
+        /* 发散列按绝对值定标尺，保证 +10 与 -10 色深一致 */
+        var mx = 0; arr.forEach(function(x){ var a = Math.abs(x.v); if(a > mx) mx = a; });
         if(mx <= 0) return;
         arr.forEach(function(x){
-          var lvl = heatLevel(x.v, mx);
-          x.td.classList.add('hnum', 'lv'+lvl);
+          var sem = x.sem;
+          if(sem === 'delta') sem = x.v > 0 ? 'bad' : (x.v < 0 ? 'good' : 'neutral');
+          var lvl = heatLevel(Math.abs(x.v), mx);
+          if(x.v === 0) lvl = 0;
+          x.td.classList.add('hnum', 'lv' + lvl);
+          if(sem === 'good')   x.td.classList.add('heat-good');
+          if(sem === 'neutral')x.td.classList.add('heat-neutral');
           /* 内联色会盖掉热力配色，统一让内层文字继承 */
           Array.prototype.slice.call(x.td.querySelectorAll('b,span')).forEach(function(e){
             if(e.style && e.style.color) e.style.color = 'inherit';
           });
           if(!x.td.getAttribute('title')){
-            x.td.setAttribute('title', (x.td.textContent||'').trim() + ' · 热度 ' + lvl + '/4');
+            var tag = lvl === 0 ? '0 值' : (sem === 'good' ? '表现更好' : (sem === 'neutral' ? '量级' : '偏多'));
+            x.td.setAttribute('title', (x.td.textContent||'').trim() + ' · ' + tag + (lvl ? ' ' + lvl + '/4' : ''));
           }
         });
       });
@@ -3277,6 +3383,13 @@ function renderRank(){
   if(state.filter==='worse') list = list.filter(function(s){return s.delta>0;});
   if(state.q) list = list.filter(function(s){return s.name.toLowerCase().indexOf(state.q.toLowerCase())>=0;});
   var key = state.sort;
+  var metric = {
+    total:     function(s){ return s.total; },
+    recent:    function(s){ return s.w[L]; },
+    delta:     function(s){ return s.delta; },
+    subspread: function(s){ return s.subSpread; },
+    spread:    function(s){ return s.spread; }
+  }[key] || function(s){ return s.total; };
   list.sort(function(a,b){
     if(key==='total') return b.total-a.total || b.recent-a.recent;
     if(key==='recent') return (b.w[L]-a.w[L]) || (b.w[L2]-a.w[L2]) || (b.total-a.total);
@@ -3285,12 +3398,22 @@ function renderRank(){
     return b.spread-a.spread || b.total-a.total;
   });
   var max = Math.max.apply(null, list.map(function(s){return s.total;})) || 1;
-  $('rankList').innerHTML = list.length ? list.map(function(s){
+  var rks = tieRank(list, metric);
+  var sortLabel = {total:'累计次数', recent:'最近一周违纪次数', delta:'后半程变化',
+                   spread:'活跃周数', subspread:'学科广度'}[key] || '累计次数';
+  var tieCnt = 0;
+  for(var ti=1; ti<rks.length; ti++) if(rks[ti]===rks[ti-1]) tieCnt++;
+  var note = $('rankNote');
+  var filtered = (state.filter!=='all' || !!state.q);
+  if(note) note.innerHTML = '当前按「<b>'+sortLabel+'</b>」排名 · 数值相同即<b>并列同名次</b>，后面的名次顺延跳号'+
+    (tieCnt ? ' · 本页有 '+tieCnt+' 处并列' : ' · 本页无并列')+
+    (filtered ? ' · 已筛选，名次按<b>当前列表</b>重新计；个人档案里显示的是全班名次' : '');
+  $('rankList').innerHTML = list.length ? list.map(function(s,i){
     var t = s.delta>0 ? '<span class="trend-up">▲'+s.delta+'</span>'
           : s.delta<0 ? '<span class="trend-down">▼'+(-s.delta)+'</span>'
           : '<span class="trend-flat">—</span>';
     return '<div class="row" data-n="'+esc(s.name)+'">'+
-      '<div class="rk'+(s.rank<=5?' top':'')+'">'+s.rank+'</div>'+
+      '<div class="rk'+(i<5?' top':'')+'">'+rks[i]+'</div>'+
       '<div class="nm">'+esc(s.name)+'<small>活跃 '+s.spread+' 周 · '+s.subSpread+' 科</small></div>'+
       '<div class="track"><div class="fill" style="width:'+(s.total/max*100)+'%;background:'+color(s.total)+'"></div></div>'+
       '<div class="val">'+s.total+' 次 '+t+'</div></div>';
@@ -3319,12 +3442,13 @@ function renderWeek(){
   else{
     html += '<table><thead><tr><th style="width:52px">#</th><th>姓名</th><th style="width:80px" class="num">本周</th>'+
             '<th style="width:80px" class="num">累计</th><th style="width:150px">'+WKT+'分布</th></tr></thead><tbody>';
+    var wr = tieRank(rows, function(s){ return s.w[i]; });
     rows.forEach(function(s,idx){
       var mini = s.w.map(function(v,j){
         return '<i title="'+SHORT[j]+'" style="display:inline-block;width:13px;height:13px;margin-right:2px;border-radius:3px;background:'+
           (v? color(v) : 'var(--soft3)')+(j===i?';outline:2px solid var(--ink);outline-offset:1px':'')+'"></i>';
       }).join('');
-      html += '<tr data-n="'+esc(s.name)+'" style="cursor:pointer"><td>'+(idx+1)+'</td><td><b>'+esc(s.name)+'</b></td>'+
+      html += '<tr data-n="'+esc(s.name)+'" style="cursor:pointer"><td>'+wr[idx]+'</td><td><b>'+esc(s.name)+'</b></td>'+
         '<td class="num"><b style="color:'+color(s.w[i])+'">'+s.w[i]+'</b></td><td class="num">'+s.total+'</td><td>'+mini+'</td></tr>';
     });
     html += '</tbody></table>';
@@ -3863,6 +3987,14 @@ $('tPairBtn').addEventListener('click', function(){
 /* ================= 小组榜 ================= */
 var grpSort = 'avg';
 var grpSel = 0;
+/* 8 个小组各一个固定身份色（深色下均为高亮可读色）。
+   颜色跟着「组」走，不跟着名次走 —— 并列 / 换排序都不会把一堆卡片刷成红橙黄。 */
+var GRP_COLORS = ['#7dd3fc','#c4b5fd','#f9a8d4','#fdba74','#6ee7b7','#67e8f9','#fde68a','#fca5a5'];
+function grpColor(g){ return GRP_COLORS[(g-1) % GRP_COLORS.length]; }
+function grpRgba(g, a){
+  var h = grpColor(g).replace('#','');
+  return 'rgba('+parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)+','+a+')';
+}
 function grpStat(){
   var listed = {};
   GROUPS.forEach(function(g){ g.m.forEach(function(n){ listed[n]=1; }); });
@@ -3905,13 +4037,19 @@ function grpPct(r){
 function renderGrp(){
   try{ renderAGrpRank(); }catch(e){}
   var rows = grpSorted();
+  var gMetric = grpSort==='total' ? function(r){ return r.total; }
+              : grpSort==='zero'  ? function(r){ return r.zero; }
+              :                    function(r){ return r.avg; };
+  var gr = tieRank(rows, gMetric);
   var medal = ['🥇','🥈','🥉'];
   var html = '<div class="grpgrid">';
   rows.forEach(function(r,i){
     var v = grpSort==='total'? r.total+' 次' : (grpSort==='zero'? r.zero+' 人' : (Math.round(r.avg*100)/100)+' 次/人');
-    var col = r.g===0 ? 'var(--muted)' : (i===0 ? 'var(--red)' : (i===1 ? 'var(--orange)' : (i===2 ? 'var(--gold)' : 'var(--brand)')));
+    var pos = gr[i];
+    var col = r.g===0 ? 'var(--muted)' : grpColor(r.g);
     html += '<div class="grpcell'+(grpSel===r.g?' on':'')+'" data-g="'+r.g+'">'+
-      '<div class="gh"><span class="gm">'+(r.g===0?'—':(medal[i]||''))+'</span>'+
+      '<div class="gh"><span class="gm">'+(r.g===0?'—':(medal[pos-1]||''))+'</span>'+
+      '<i style="width:7px;height:7px;border-radius:50%;background:'+col+';flex:0 0 7px" aria-hidden="true"></i>'+
       '<b>'+r.name+'</b><span class="gn">'+r.n+' 人</span></div>'+
       '<div class="gv" style="color:'+col+'">'+v+'</div>'+
       '<div class="gbar"><i style="width:'+grpPct(r).toFixed(1)+'%;background:'+col+'"></i></div>'+
@@ -5213,7 +5351,7 @@ function pvBuild(dim){
         .sort(function(a,b){return b.v-a.v;});
       var fh=GRPWK[gi].slice(0,HALF).reduce(function(a,b){return a+b;},0);
       var sh=GRPWK[gi].slice(HALF).reduce(function(a,b){return a+b;},0);
-      var rk=w9.findIndex(function(x){return x.g===g.g;})+1;
+      var rk=tieRank(w9,function(x){return x.v;})[w9.findIndex(function(x){return x.g===g.g;})];
       rows.push({
         label:'第'+g.g+'组', mem:g.m.length, n:tot,
         avg:Math.round(tot/g.m.length*100)/100, zero:zero,
@@ -5330,6 +5468,7 @@ function pvRender(){
 
   var html='<div class="pvtip">每一行都把 <b>基础 / 时间 / 学科 / 小组 / 人物 / 趋势</b> 的结果并到一处；'+
     '点表头排序、输入关键词筛选，点<b class="jlink">带下划线的名字</b>可跳到对应细项。</div>'+
+    HEAT_KEY_HTML +
     '<div class="pvctrl">'+
       '<div class="chipset">'+PV_DIMS.map(function(x){
         return '<span class="chip'+(PV.dim===x.k?' on':'')+'" data-pv="'+x.k+'">'+x.i+' '+x.t+'</span>';
@@ -5633,9 +5772,10 @@ function renderADowSub(){
   var combos = [];
   for(var i=0;i<7;i++) for(var j=0;j<NS;j++) if(DOWSUB[i][j]>0) combos.push({d:i,s:j,v:DOWSUB[i][j]});
   combos.sort(function(a,b){ return b.v-a.v; });
+  var cr = tieRank(combos, function(c){ return c.v; });
   h += '<div style="font-size:12.5px;font-weight:700;margin:14px 0 6px">最高发的组合</div><div style="display:grid;gap:5px">'+
     combos.slice(0,6).map(function(c,i){
-      return '<div style="font-size:12.5px"><b>'+(i+1)+'. '+DOWCN[c.d]+' · '+SUBS[c.s]+'</b> — '+c.v+' 次</div>';
+      return '<div style="font-size:12.5px"><b>'+cr[i]+'. '+DOWCN[c.d]+' · '+SUBS[c.s]+'</b> — '+c.v+' 次</div>';
     }).join('')+'</div>';
   $('ana-aDowSub').querySelector('.anbody').innerHTML = h;
 }
@@ -5740,29 +5880,42 @@ function renderAGrpDow(){
 
 /* ---------- 9. 小组排名变化 ---------- */
 function renderAGrpRank(){
-  var h = '<div style="overflow:auto"><table class="anmat"><thead><tr><th style="text-align:left">组</th>'+
+  /* 每行 = 一个小组的固定身份色（与小组榜 / 曲线赛一致）；
+     颜色深浅表示该周名次：越浓＝名次越靠前（违纪越多），越淡＝越靠后。
+     加 noheat 防止全表热力化把组色覆盖成橙黄红一片。 */
+  var maxRank = Math.max(2, GROUPS.length);
+  var h = '<div style="overflow:auto"><table class="anmat noheat"><thead><tr><th style="text-align:left">组</th>'+
     SHORT.map(function(s){ return '<th>'+s+'</th>'; }).join('')+'<th>走势</th></tr></thead><tbody>';
   var ranks = GROUPS.map(function(g,i){
     var r = [];
     for(var w=0; w<NW; w++){
       var arr = GROUPS.map(function(_,j){ return {g:j+1, v:GRPWK[j][w]}; }).sort(function(a,b){ return b.v-a.v || a.g-b.g; });
-      var pos = arr.findIndex(function(x){ return x.g===g.g; })+1;
+      var ties = tieRank(arr, function(x){ return x.v; });
+      var pos = ties[arr.findIndex(function(x){ return x.g===g.g; })];
       r.push(pos);
     }
     return {g:g.g, r:r};
   });
   ranks.forEach(function(x){
-    var first = (x.r[0]+x.r[1]+x.r[2]+x.r[3])/4;
-    var last  = (x.r[4]+x.r[5]+x.r[6]+x.r[7]+x.r[8])/5;
+    var fh = x.r.slice(0, HALF), sh = x.r.slice(HALF);
+    var first = fh.length ? fh.reduce(function(a,b){ return a+b; },0)/fh.length : 0;
+    var last  = sh.length ? sh.reduce(function(a,b){ return a+b; },0)/sh.length : 0;
     var delta = last - first;
     var trend = delta < -0.3 ? '<span style="color:var(--green)">↑ 变好</span>' :
                 (delta > 0.3 ? '<span style="color:var(--red)">↓ 变差</span>' : '<span style="color:var(--muted)">— 平稳</span>');
-    h += '<tr><th style="text-align:left">第'+x.g+'组</th>'+
-      x.r.map(function(p){ return '<td style="background:'+(p<=2?'var(--red)':(p>=7?'var(--green)':'var(--soft3)'))+';color:'+(p<=2||p>=7?'#fff':'var(--ink)')+'">'+p+'</td>'; }).join('')+
+    var c = grpColor(x.g);
+    h += '<tr><th style="text-align:left;color:'+c+'">'+
+      '<i style="display:inline-block;width:7px;height:7px;border-radius:50%;background:'+c+';margin-right:6px;vertical-align:middle"></i>第'+x.g+'组</th>'+
+      x.r.map(function(p){
+        var a = (0.14 + 0.44 * (1 - (p-1)/(maxRank-1))).toFixed(3);
+        return '<td style="background:'+grpRgba(x.g,a)+';color:#f2f5fb;font-weight:700">'+p+'</td>';
+      }).join('')+
       '<td>'+trend+'</td></tr>';
   });
   h += '</tbody></table></div>';
-  h += '<div style="font-size:11.5px;color:var(--muted);margin-top:8px">数字为该周违纪次数排名（1 = 次数最多）。红色＝前两名，绿色＝后两名。</div>';
+  h += '<div style="font-size:11.5px;color:var(--muted);margin-top:8px">每行是<b>该小组的固定身份色</b>（与小组榜、小组曲线赛一致），不再是全表橙黄红。'+
+    '数字为该周违纪次数排名（1 = 次数最多，同次数并列同名次）；<b>底色越浓＝名次越靠前</b>，越淡＝越靠后。'+
+    '走势按前 '+HALF+' 周 / 后 '+(NW-HALF)+' 周平均名次比较。</div>';
   var out = $('grpRankBox'); if(out) out.innerHTML = h;
 }
 
@@ -5831,11 +5984,12 @@ function renderACombo(){
   var tl = Object.keys(trip).map(function(k){
     var a=k.split('|'); return {n:a[0], d:parseInt(a[1],10), s:parseInt(a[2],10), v:trip[k]};
   }).filter(function(x){ return x.v>=2; }).sort(function(a,b){ return b.v-a.v; }).slice(0,8);
+  var tr = tieRank(tl, function(x){ return x.v; });
   if(!tl.length){ h += '<div style="color:var(--muted);font-size:12.5px">没有人在同一「星期几 + 学科」组合下出现 2 次以上。</div>'; }
   else{
     h += '<div style="display:grid;gap:5px">';
     tl.forEach(function(x,i){
-      h += '<div style="font-size:12.5px"><b>'+(i+1)+'. '+esc(x.n)+'</b> — 周'+DOWSH[x.d]+' 的 '+SUBS[x.s]+'课，'+x.v+' 次</div>';
+      h += '<div style="font-size:12.5px"><b>'+tr[i]+'. '+esc(x.n)+'</b> — 周'+DOWSH[x.d]+' 的 '+SUBS[x.s]+'课，'+x.v+' 次</div>';
     });
     h += '</div>';
   }
@@ -6025,10 +6179,11 @@ function renderTimeMachine(){
   }).filter(function(x){return x.t>0;}).sort(function(a,b){return b.t-a.t;});
   /* 固定基准 = 全班'+WKT+'累计最高次数，拖到早期时柱子自然变短 */
   var mx = Math.max.apply(null, S.map(function(s){return s.total;}).concat([1]));
+  var tmr = tieRank(arr, function(x){ return x.t; });
   var html = '<div style="font-size:12.5px;color:var(--muted);margin-bottom:6px">截至 W' + upto + '：' + arr.length + ' 人有违纪记录，累计 ' +
     arr.reduce(function(a,b){return a+b.t;},0) + ' 次</div>';
   html += arr.slice(0,10).map(function(x,i){
-    return '<div class="tmrow" data-n="' + esc(x.name) + '"><span class="rk">' + (i+1) + '</span>' +
+    return '<div class="tmrow" data-n="' + esc(x.name) + '"><span class="rk">' + tmr[i] + '</span>' +
       '<div class="tk"><i style="width:' + (x.t/mx*100) + '%"></i></div>' +
       '<em>' + x.t + ' 次' + (x.cur ? '（本周 +' + x.cur + '）' : '') + '</em></div>';
   }).join('');
@@ -6184,14 +6339,16 @@ function forecastRisk(){
   }).sort(function(a,b){ return b.score-a.score; });
 }
 function renderForecast(){
-  var arr=forecastRisk().slice(0,5);
+  var all=forecastRisk();
+  var arr=all.slice(0,5);
+  var fr=tieRank(all, function(x){ return x.score; });
   var mx=Math.max.apply(null, arr.map(function(x){return x.score;})) || 1;
   var html='<div style="font-size:12px;color:var(--muted);margin-bottom:8px">风险分＝近期活跃 ×1.0/1.5/2.0 ＋ 稳定性 ＋ 恶化趋势 ＋ 学科广度 ＋ 随机扰动</div>';
   arr.forEach(function(x,i){
     var lv = x.score>mx*0.75 ? ['极高','#e11d48'] : (x.score>mx*0.5 ? ['偏高','#f59e0b'] : ['中等','#6366f1']);
     html+='<div class="grp" style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:7px;background:var(--soft2)">'+
       '<div style="display:flex;justify-content:space-between;align-items:baseline">'+
-      '<b style="font-size:14px">'+(i+1)+'. '+esc(x.s.name)+'</b>'+
+      '<b style="font-size:14px">'+fr[i]+'. '+esc(x.s.name)+'</b>'+
       '<span style="font-size:12px;color:'+lv[1]+';font-weight:700">'+lv[0]+' · '+x.score.toFixed(1)+' 分</span></div>'+
       '<div style="height:8px;background:var(--soft3);border-radius:5px;margin:6px 0;overflow:hidden">'+
       '<i style="display:block;height:100%;width:'+(x.score/mx*100).toFixed(1)+'%;background:'+lv[1]+';border-radius:5px"></i></div>'+
@@ -8239,6 +8396,7 @@ function raceDraw(){
   var w = Math.max(1, Math.min(NW, RC.w));
   var view = rows.map(function(x){ return {g:x.g, name:x.name, v:x.cum[w-1], final:x.final}; })
                  .sort(function(a,b){ return b.v-a.v || a.g-b.g; });
+  var rr = tieRank(view, function(x){ return x.v; });
   var s = document.getElementById('rcRange'); if(s) s.value = w;
   var lbl = document.getElementById('rcWeek'); if(lbl) lbl.textContent = 'W'+w+' / '+NW;
   var p = document.getElementById('rcPlay'); if(p && RC.timer) p.textContent = '⏸ 暂停';
@@ -8248,7 +8406,7 @@ function raceDraw(){
   h += '<div class="racelist">';
   view.forEach(function(x,i){
     var pct = x.v/MAX*100;
-    h += '<div class="racerow"><div class="rcname"><span class="rcno">'+(i+1)+'</span>'+esc(x.name)+'</div>'+
+    h += '<div class="racerow"><div class="rcname"><span class="rcno">'+rr[i]+'</span>'+esc(x.name)+'</div>'+
       '<div class="rctrack"><i style="width:'+pct.toFixed(1)+'%;background:'+anColor(x.g-1)+'"></i></div>'+
       '<div class="rcval">'+x.v+' <em>/ '+x.final+'</em></div></div>';
   });
