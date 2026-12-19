@@ -5954,6 +5954,8 @@ function renderADaily(){
     if(d.w !== lastW){
       lastW = d.w;
       h += '<div class="anwk">'+WEEKS[d.w-1]+'</div>';
+      /* 第十五周记录局限与记录者原注：全站仅在此处、紧跟该周分组标题展示 */
+      if(hasCaveat() && d.w === DATA_CAVEAT.week) h += caveatWarn();
     }
     var subs = Object.keys(d.subs).map(function(k){ return SUBS[k]+' '+d.subs[k]+' 次'; }).join(' · ');
     h += '<div class="anday">'+
@@ -7737,7 +7739,6 @@ function renderAWeekly(){
   prevEvs.forEach(function(e){ subP[e.sub] += e.n.length; });
 
   var h = '<div class="dperhint" style="margin-bottom:12px">只看<b>最新一周</b>（'+WEEKS[L]+'）相对上一周（'+WEEKS[L2]+'）发生了什么；全期走势请到「逐周明细」或「累计增长曲线」。</div>';
-  if(hasCaveat() && NW === DATA_CAVEAT.week) h += caveatWarn();
   h += '<div class="statgrid">'+
     '<div class="stat"><b>'+cur+'</b><span>'+WEEKS[L]+'违纪次数</span></div>'+
     '<div class="stat"><b>'+curNames.length+'</b><span>本周上榜人数</span></div>'+
@@ -8164,7 +8165,6 @@ function renderACal(){
     '<tr><th style="text-align:left">全程零记录学科</th><td>'+noSub.length+'</td><td>'+esc(noSub.length?noSub.join('、'):'无')+'</td></tr>'+
     '<tr><th style="text-align:left">未编组人数</th><td>'+S.filter(function(s){return !grpOf(s.name);}).length+'</td><td>全班 '+S.length+' 人 / '+GROUPS.length+' 组</td></tr>'+
     '</tbody></table></div>';
-  h += caveatWarn();
   h += '<div class="dsec">📅 每周有记录的天数</div>';
   var wmx = Math.max.apply(null, perWeekDays.concat([1]));
   perWeekDays.forEach(function(v,k){ h += anBar(SHORT[k], v, wmx, anColor(k), v+' 天'); });
@@ -8781,8 +8781,6 @@ function renderDataNote(){
     '· 页面中的周次、学科、星期几、小组等所有维度，均由这一份流水实时统计生成，周次口径合计 '+wsumv+' 次、学科口径 '+ssumv+' 次，两者完全对齐。<br>'+
     '· 统计区间：2026.'+EV[0].date+' – 2026.'+EV[EV.length-1].date+'，共'+WKT+'；全班分为 '+GROUPS.length+' 个小组。<br>'+
     '· 「不详」指原记录中未注明学科的违纪。<br>'+
-    (hasCaveat() ? '· ⚠️ <b>'+esc(DATA_CAVEAT.short)+'</b>：'+DATA_CAVEAT.text+
-       '（记录者原注：'+caveatOrigLinked()+'）<br>' : '')+
     (CUT ? '· 🕰️ <b>当前时间视图：截至 '+WEEKS_ALL[CUT-1]+'（W1–W'+CUT+'）</b>，'+
            '整站数据、分析与游戏都只统计这一周为止的记录；在顶部「时间视图」选「全部数据」可回到完整周期。<br>' : '')+
     '· 姓名为脱敏形式（姓氏 + 首字母），导出与打印时保持原样。';
