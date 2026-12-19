@@ -511,6 +511,7 @@ const QBANK = { iter: 100000, list: [{"q": [0, 1, 2], "salt": "0STBKQnG7TjIU2J4l
    与课堂违纪互动看板完全同一套 QUIZ / QBANK / 密保题解密，
    答对后把解密出的 52 个姓名写进同源存档；子页读同一把钥匙直接放行。 */
 var NB_KEY   = 'kb_name_v1';
+var WARD_LOCK= 'kb_ward_locked';   /* 锁定代次：同源全局广播，供所有子页监听 */
 var EXPECT   = 52;
 var WEIJI_URL= '/study/9/weiji/';
 var NEWS_URL = '/study/9/news/';
@@ -523,6 +524,7 @@ function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').rep
 /* 读取已有钥匙（记住本机 / 本次会话） */
 function readKey(){
   try{
+    if(localStorage.getItem(WARD_LOCK)) return false;
     var o = JSON.parse(localStorage.getItem(NB_KEY) || '{}');
     if(o && o.names && o.names.length === EXPECT){ REAL = o.names; return true; }
     var s = JSON.parse(sessionStorage.getItem(NB_KEY) || '{}');
@@ -531,7 +533,11 @@ function readKey(){
   return false;
 }
 function clearKey(){
-  try{ localStorage.removeItem(NB_KEY); sessionStorage.removeItem(NB_KEY); }catch(e){}
+  try{
+    localStorage.removeItem(NB_KEY); sessionStorage.removeItem(NB_KEY);
+    /* 同源全局标记：其它标签页（含已打开的子页）通过 storage 事件立刻收到并跳回门户 */
+    localStorage.setItem(WARD_LOCK, String(Date.now()));
+  }catch(e){}
   UNLOCKED = false; REAL = null;
 }
 
@@ -595,6 +601,7 @@ function submitQuiz(){
     var rm=$('qzRemember') && $('qzRemember').checked;
     if(rm){ try{ localStorage.setItem(NB_KEY,JSON.stringify({names:arr})); }catch(e){} }
     try{ sessionStorage.setItem(NB_KEY,JSON.stringify({names:arr})); }catch(e){}
+    try{ localStorage.removeItem(WARD_LOCK); }catch(e){}
     setBadge();
     bootLines();
     renderNav();
@@ -710,6 +717,14 @@ function clockTick(){
     if(t){ t.classList.remove('glitch'); void t.offsetWidth; t.classList.add('glitch'); }
   },6200);
 })();
+
+/* 其它标签页点了「锁定」→ 本门户也立刻回到未登记状态，
+   避免门户这边还显示"已登记"、子页却已被踢走造成状态不一致 */
+window.addEventListener('storage', function(e){
+  if(e.key===WARD_LOCK && e.newValue && UNLOCKED){
+    UNLOCKED=false; REAL=null; setBadge(); renderForm('已在其它标签页锁定，请重新登记。');
+  }
+});
 
 /* ── 启动 ── */
 UNLOCKED = readKey();
