@@ -1,0 +1,662 @@
+/* ============================================================
+   大九班快报 · 报纸风格样式
+   · 米白纸感 + 南渝青莲紫主色
+   · 报纸分栏排版、竖排装饰、线框分割
+============================================================ */
+
+:root {
+  --paper: #f7f3ea;
+  --paper-2: #fffdf8;
+  --ink: #1a1a1a;
+  --ink-2: #4a4a4a;
+  --ink-3: #8a8578;
+  --line: #c9c1b0;
+  --line-2: #e3ddcf;
+  --nankai: #6b2f8a;        /* 南渝紫 */
+  --nankai-dark: #4a1d66;
+  --nankai-soft: #8a4cb0;
+  --accent: #c0392b;
+  --shadow: 0 2px 14px rgba(60, 40, 20, 0.10);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 20% 12%, rgba(107,47,138,0.05), transparent 55%),
+    radial-gradient(circle at 85% 78%, rgba(192,57,43,0.05), transparent 50%),
+    #efe8da;
+  color: var(--ink);
+  font-family: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", Georgia, "SimSun", serif;
+  font-size: 17px;
+  line-height: 1.85;
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  pointer-events: none;
+  z-index: 999;
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.012) 0 1px, transparent 1px 4px);
+  mix-blend-mode: multiply;
+}
+
+img { max-width: 100%; display: block; }
+
+a { color: var(--nankai); text-decoration: none; }
+a:hover { color: var(--accent); }
+
+/* ================= 报头 ================= */
+
+.masthead {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 34px 28px 0;
+}
+
+.masthead__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 8px;
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  color: var(--ink-2);
+}
+.masthead__press {
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+  font-size: 19px;
+  letter-spacing: 0.5em;
+  color: var(--nankai);
+  font-weight: 700;
+}
+
+.masthead__title {
+  text-align: center;
+  padding: 26px 0 14px;
+}
+.masthead__title h1 {
+  margin: 0;
+  font-size: clamp(40px, 8vw, 76px);
+  letter-spacing: 0.34em;
+  font-weight: 900;
+  color: var(--nankai);
+  text-shadow: 2px 2px 0 rgba(107,47,138,0.10);
+  line-height: 1.1;
+}
+.masthead__sub {
+  margin: 14px 0 0;
+  font-size: clamp(13px, 2vw, 17px);
+  letter-spacing: 0.42em;
+  color: var(--ink-2);
+  font-weight: 600;
+}
+
+.masthead__rule {
+  height: 5px;
+  background:
+    linear-gradient(90deg, var(--nankai) 0 33%, var(--ink) 33% 38%, var(--accent) 38% 45%, var(--ink) 45% 50%, var(--nankai) 50% 83%, var(--ink) 83% 100%);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  margin: 6px 0 8px;
+}
+
+.masthead__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+  letter-spacing: 0.05em;
+}
+.masthead__price { font-weight: 700; letter-spacing: 0.2em; }
+
+.masthead__credits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+  justify-content: center;
+  font-size: 13px;
+  color: var(--ink-3);
+  padding: 10px 0 14px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.masthead__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 0 4px;
+  border-bottom: 1px solid var(--line-2);
+  margin-bottom: 8px;
+}
+.masthead__nav a {
+  padding: 5px 16px;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  background: var(--paper-2);
+  transition: all .2s;
+}
+.masthead__nav a:hover {
+  background: var(--nankai);
+  border-color: var(--nankai);
+  color: #fff;
+}
+.masthead__nav a.nav-ext {
+  background: var(--nankai);
+  border-color: var(--nankai);
+  color: #fff;
+  letter-spacing: .08em;
+}
+.masthead__nav a.nav-ext:hover { background: var(--accent); border-color: var(--accent); }
+
+/* 图片页入口 */
+.photo-entry { text-align: center; margin: 0 0 22px; }
+.photo-entry a {
+  display: inline-block;
+  padding: 10px 26px;
+  border: 1px solid var(--nankai);
+  color: var(--nankai);
+  font-size: 15px; font-weight: 700; letter-spacing: .08em;
+  background: var(--paper-2);
+  transition: all .18s;
+}
+.photo-entry a:hover { background: var(--nankai); color: #fff; }
+
+/* ================= 版块 ================= */
+
+main { max-width: 1180px; margin: 0 auto; padding: 0 28px 40px; }
+
+.section { padding: 34px 0 8px; }
+
+.section__head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.section__no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px; height: 46px;
+  background: var(--nankai);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 800;
+  border-radius: 2px;
+  letter-spacing: 0;
+}
+.section__title {
+  margin: 0;
+  font-size: clamp(22px, 3.4vw, 30px);
+  letter-spacing: 0.16em;
+  font-weight: 800;
+}
+.section__rule { flex: 1; height: 2px; background: var(--ink); }
+
+.section__note {
+  font-size: 13.5px;
+  color: var(--ink-3);
+  text-align: center;
+  margin: 0 0 18px;
+}
+
+/* ================= 标签 / 标题 ================= */
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  color: var(--nankai-dark);
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+.kicker__tag {
+  background: var(--accent);
+  color: #fff;
+  padding: 2px 10px;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  border-radius: 2px;
+}
+
+.headline { margin: 0 0 16px; font-weight: 800; line-height: 1.35; letter-spacing: 0.02em; }
+.headline--xl { font-size: clamp(26px, 4.6vw, 42px); }
+.headline--lg { font-size: clamp(24px, 4vw, 34px); }
+.headline__fill {
+  background: linear-gradient(180deg, transparent 62%, rgba(192,57,43,0.30) 62%);
+  padding: 0 4px;
+}
+.headline__sub {
+  display: block;
+  font-size: 0.56em;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  margin-top: 12px;
+  padding-left: 14px;
+  border-left: 5px solid var(--accent);
+}
+
+.standfirst {
+  font-size: 19px;
+  line-height: 1.9;
+  color: var(--ink);
+  font-weight: 600;
+  border-left: 3px solid var(--nankai);
+  padding-left: 18px;
+  margin: 0 0 22px;
+}
+
+.byline {
+  font-size: 14px;
+  color: var(--ink-3);
+  text-align: right;
+  margin: 10px 0 22px;
+  letter-spacing: 0.06em;
+}
+.byline em { font-style: normal; color: var(--nankai); font-weight: 600; }
+.byline--big { font-size: 15px; }
+
+/* ================= 正文 ================= */
+
+.prose { font-size: 17.5px; }
+.prose p { margin: 0 0 16px; text-align: justify; text-justify: inter-ideograph; }
+.prose--small { font-size: 16px; }
+.prose--narrow { max-width: 820px; margin: 0 auto; }
+
+.prose__pull {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  padding: 18px 22px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--nankai-dark);
+  margin: 24px 0 8px;
+  letter-spacing: 0.03em;
+}
+
+.dropcap {
+  float: left;
+  font-size: 58px;
+  line-height: 0.92;
+  padding: 6px 10px 0 0;
+  font-weight: 900;
+  color: var(--accent);
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+}
+
+/* ================= 图片 ================= */
+
+.photo { margin: 0 0 14px; }
+.photo img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  background: #ddd;
+}
+.photo--lead img { aspect-ratio: 746 / 321; }
+.photo--side img { aspect-ratio: 4 / 3; }
+.photo--relay img { aspect-ratio: 985 / 639; }
+.photo figcaption {
+  font-size: 13px;
+  color: var(--ink-3);
+  padding-top: 6px;
+  border-bottom: 1px solid var(--line-2);
+  padding-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+
+/* ================= 头条 ================= */
+
+.lead-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr);
+  gap: 34px;
+  align-items: start;
+}
+.lead-grid__side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sidebar {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--nankai);
+  padding: 16px 18px;
+  font-size: 15.5px;
+}
+.sidebar__title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  letter-spacing: 0.2em;
+  color: var(--nankai-dark);
+  font-weight: 800;
+}
+.sidebar p { margin: 0; text-align: justify; }
+.sidebar--weather { background: #fdfbf5; }
+
+/* ================= 9班接力 ================= */
+
+.relay-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  border-top: 3px double var(--ink);
+  border-bottom: 3px double var(--ink);
+  padding: 26px 0;
+  margin: 6px 0 26px;
+}
+
+/* ================= 赛场 ================= */
+
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 34px 40px;
+}
+.story {
+  border-bottom: 1px solid var(--line-2);
+  padding-bottom: 8px;
+}
+.story--wide { grid-column: 1 / -1; }
+.story__cat {
+  display: inline-block;
+  background: var(--ink);
+  color: #fff;
+  font-size: 12.5px;
+  letter-spacing: 0.16em;
+  padding: 2px 10px;
+  margin-bottom: 10px;
+}
+.story__title {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+}
+.story__excerpt {
+  font-size: 15.5px;
+  color: var(--ink-2);
+  margin: 0 0 14px;
+  padding-left: 14px;
+  border-left: 2px solid var(--nankai-soft);
+  text-align: justify;
+}
+
+/* ================= 专访 ================= */
+
+.interview {
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  padding: 30px 34px;
+}
+.interview__head { margin-bottom: 20px; }
+.interview__label {
+  display: inline-block;
+  background: var(--nankai);
+  color: #fff;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  padding: 3px 12px;
+  margin-bottom: 12px;
+}
+.interview__title {
+  margin: 0;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+.interview__body { font-size: 16.5px; }
+
+.qa { margin-bottom: 18px; font-size: 16.5px; }
+.qa__q { margin: 0 0 4px; color: var(--nankai-dark); font-weight: 600; }
+.qa__a { margin: 0 0 0 0; text-align: justify; }
+.qa__a b { color: var(--nankai); font-weight: 600; }
+.qa__epilogue {
+  margin-top: 24px;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, var(--nankai), var(--nankai-dark));
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.qa__epilogue b { color: #f4d35e; }
+
+/* ================= 画廊 ================= */
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 16px;
+}
+.gallery figure {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  cursor: pointer;
+  background: #ddd;
+}
+.gallery figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+.gallery figure:hover img { transform: scale(1.08); }
+.gallery figure figcaption {
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  padding: 24px 12px 8px;
+  font-size: 13px;
+  color: #fff;
+  background: linear-gradient(0deg, rgba(0,0,0,0.72), transparent);
+  transform: translateY(100%);
+  transition: transform .25s;
+  text-align: center;
+}
+.gallery figure:hover figcaption { transform: translateY(0); }
+
+/* ================= 结语 ================= */
+
+.section--ending { text-align: center; padding: 46px 20px 30px; }
+.slogan {
+  margin: 0 0 24px;
+  font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+  font-size: clamp(28px, 5vw, 46px);
+  line-height: 1.7;
+  color: var(--nankai-dark);
+  letter-spacing: 0.16em;
+  font-weight: 700;
+}
+.slogan p { margin: 0; }
+.ending__note {
+  font-size: 18px;
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.9;
+}
+
+/* ================= 页脚 ================= */
+
+.colophon {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 26px 28px 40px;
+  text-align: center;
+}
+.colophon__rule {
+  height: 5px;
+  background: var(--nankai);
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  margin-bottom: 20px;
+}
+.colophon__title {
+  margin: 0 0 8px;
+  font-size: 30px;
+  letter-spacing: 0.4em;
+  font-weight: 900;
+  color: var(--nankai);
+}
+.colophon__line { font-size: 14.5px; color: var(--ink-2); margin: 0 0 6px; }
+.colophon__slogan { font-size: 17px; color: var(--accent); font-weight: 700; margin: 6px 0 12px; letter-spacing: 0.1em; }
+.colophon__tech { font-size: 12.5px; color: var(--ink-3); margin: 0; }
+
+/* ================= 留言板 ================= */
+
+.guestbook { margin-top: 44px; padding-top: 34px; border-top: 2px dashed var(--line); }
+
+.guestbook__head { margin-bottom: 8px; }
+
+.guestbook__form {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  padding: 16px;
+  margin: 18px 0 22px;
+  box-shadow: var(--shadow);
+}
+.guestbook__row { display: flex; gap: 10px; margin-bottom: 10px; }
+.guestbook__name {
+  flex: 0 0 180px;
+  font: inherit; font-size: 15px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+.guestbook__name:focus { outline: none; border-color: var(--nankai); }
+.guestbook__input {
+  width: 100%;
+  font: inherit; font-size: 16px;
+  line-height: 1.7;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  resize: vertical;
+  min-height: 64px;
+}
+.guestbook__input:focus { outline: none; border-color: var(--nankai); }
+.guestbook__submit {
+  font: inherit; font-size: 15px; font-weight: 700;
+  padding: 8px 22px;
+  border: 1px solid var(--nankai);
+  background: var(--nankai);
+  color: #fff;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  transition: background .15s;
+}
+.guestbook__submit:hover { background: var(--nankai-dark); }
+.guestbook__hint {
+  margin: 10px 0 0; font-size: 13.5px; color: var(--ink-3);
+}
+.guestbook__hint--err { color: var(--accent); }
+.guestbook__hint--ok  { color: #2e7d55; }
+
+.guestbook__list { display: flex; flex-direction: column; gap: 0; }
+.gb-item {
+  border-bottom: 1px dotted var(--line);
+  padding: 14px 0 14px 14px;
+  position: relative;
+}
+.gb-item::before {
+  content: "";
+  position: absolute; left: 0; top: 18px; bottom: 18px;
+  width: 3px; background: var(--nankai-soft);
+}
+.gb-item__head {
+  display: flex; align-items: baseline; gap: 12px;
+  margin-bottom: 4px;
+}
+.gb-item__name {
+  font-weight: 700; color: var(--nankai); font-size: 15px;
+}
+.gb-item__time { font-size: 12px; color: var(--ink-3); }
+.gb-item__text {
+  margin: 0; font-size: 15.5px; line-height: 1.8;
+  white-space: pre-wrap; word-break: break-word;
+}
+.guestbook__empty {
+  text-align: center; color: var(--ink-3); font-size: 15px;
+  padding: 30px 0;
+}
+
+@media (max-width: 560px) {
+  .guestbook__row { flex-direction: column; gap: 8px; }
+  .guestbook__name { flex: 1 1 auto; width: 100%; }
+  .guestbook__submit { width: 100%; padding: 10px; }
+}
+
+/* ================= 灯箱 ================= */
+
+.lightbox {
+  position: fixed; inset: 0;
+  background: rgba(15, 10, 20, 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 40px 20px 20px;
+  animation: fade .2s;
+}
+.lightbox[hidden] { display: none; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.lightbox img {
+  max-width: 92vw;
+  max-height: 78vh;
+  object-fit: contain;
+  border: 2px solid #fff;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.6);
+}
+.lightbox__close {
+  position: absolute;
+  top: 14px; right: 22px;
+  background: none; border: none;
+  color: #fff; font-size: 44px;
+  cursor: pointer; line-height: 1;
+}
+.lightbox__cap { color: #eee; font-size: 14px; margin-top: 16px; }
+
+/* ================= 响应式 ================= */
+
+@media (max-width: 900px) {
+  .lead-grid, .relay-grid { grid-template-columns: 1fr; gap: 22px; }
+  .lead-grid__side { display: none; }
+  .story-grid { grid-template-columns: 1fr; gap: 26px; }
+  .gallery { grid-template-columns: repeat(2, 1fr); }
+  .story--wide { grid-column: auto; }
+  .masthead__meta { flex-wrap: wrap; gap: 4px 14px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  main, .masthead, .colophon { padding-left: 16px; padding-right: 16px; }
+  .gallery { grid-template-columns: 1fr; }
+  .interview { padding: 20px 16px; }
+  .dropcap { font-size: 46px; }
+}

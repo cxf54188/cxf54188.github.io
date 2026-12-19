@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>成就墙</title>
+<title>成就墙 · cxf54188</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body{
@@ -25,8 +25,9 @@ body{
 .bar .fill{height:100%;background:linear-gradient(90deg,#22d3ee,#a78bfa);transition:width .6s;}
 .bar .num{font-size:12px;color:#fbbf24;letter-spacing:1px;}
 .bar .num span{color:#7c8aa5;}
-.back{display:inline-block;margin:18px 0 6px;color:#7c8aa5;text-decoration:none;font-size:12.5px;
-  border:1px solid rgba(255,255,255,.08);padding:7px 15px;border-radius:10px;}
+.navlinks{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px;}
+.back{display:inline-block;color:#7c8aa5;text-decoration:none;font-size:12.5px;
+  border:1px solid rgba(255,255,255,.08);padding:7px 15px;border-radius:10px;transition:.2s}
 .back:hover{color:#22d3ee;border-color:rgba(34,211,238,.5);}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px;}
 .item{
@@ -61,17 +62,22 @@ body{
     <div class="num" id="num">0 <span>/ 0</span></div>
   </div>
 
-  <a class="back" href="javascript:history.back()">← 返回</a>
+  <div class="navlinks">
+    <a class="back" href="/play/index.html">🎮 娱乐空间</a>
+    <a class="back" href="/play/games/index.html">🕹️ 游戏大厅</a>
+    <a class="back" href="/play/games/leaderboard/index.html">📊 排行榜</a>
+    <a class="back" href="/">← 站点主页</a>
+  </div>
 
   <div class="grid" id="grid"></div>
 
   <p class="tip">成就记录保存在你自己的浏览器本地（localStorage），换设备或清缓存会重置。<br>每个成就只会在第一次达成时弹出提示，不会重复触发。</p>
 </div>
 
-<script src="/blog/assets/fx.js"></script>
+<!-- 只引一次 fx.js；特效脚本统一从根级 assets 加载 -->
+<script src="/assets/fx.js"></script>
 <script>
 (function () {
-  // 兜底清单：即使 fx.js 没加载成功，也不会显示 0/0
   var FALLBACK = {
     first_visit: { name: '初次见面', desc: '第一次来到这里' },
     night_owl:   { name: '夜猫子',   desc: '凌晨 0–5 点访问' },
@@ -83,12 +89,10 @@ body{
   };
   var ACH = (window.fxAchList && Object.keys(window.fxAchList).length)
             ? window.fxAchList : FALLBACK;
-
   var ICON = {
     first_visit: '👋', night_owl: '🦉', konami: '🎮', wanderer: '🧭',
     clicker: '⚡', daily: '📖', gamer: '🕹️'
   };
-
   function render() {
     var got = {};
     try { got = JSON.parse(localStorage.getItem('fx_ach_v1') || '{}'); } catch (e) {}
@@ -96,7 +100,6 @@ body{
     var grid = document.getElementById('grid');
     grid.innerHTML = '';
     var done = 0;
-
     ids.forEach(function (id) {
       var t = got[id];
       if (t) done++;
@@ -112,16 +115,13 @@ body{
         '</div>';
       grid.appendChild(el);
     });
-
     document.getElementById('num').innerHTML = done + ' <span>/ ' + ids.length + '</span>';
     document.getElementById('fill').style.width =
       (ids.length ? (done / ids.length * 100) : 0) + '%';
   }
-
   render();
-  window.fxAchRefresh = render;   // 在成就墙里解锁时立刻亮起来
+  window.fxAchRefresh = render;
 })();
 </script>
-<script src="/blog/assets/fx.js"></script>
 </body>
 </html>

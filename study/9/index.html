@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>九号疯人院 · 入院登记</title>
+<style>
+:root{
+  --bg:#0b0f17; --panel:#111827; --panel2:#151d2c; --line:#243044;
+  --ink:#e8edf7; --ink2:#aab6cd; --muted:#6b7893;
+  --cyan:#5eead4; --brand:#818cf8; --pink:#f472b6; --red:#fb7185; --green:#34d399;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 620px at 12% -8%, rgba(129,140,248,.13), transparent 68%),
+    radial-gradient(900px 560px at 92% 108%, rgba(94,234,212,.09), transparent 66%),
+    var(--bg);
+  color:var(--ink);
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  min-height:100vh; padding:26px 18px 44px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:920px;margin:0 auto}
+/* ── 窗口外壳 ── */
+.win{
+  position:relative;overflow:hidden;
+  border:1px solid var(--line);border-radius:16px;
+  background:linear-gradient(180deg,rgba(21,29,44,.96),rgba(13,18,29,.98));
+  box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 1px rgba(129,140,248,.06) inset;
+}
+.win::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(129,140,248,.035) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(129,140,248,.035) 1px,transparent 1px);
+  background-size:26px 26px;
+}
+.win::after{
+  content:"";position:absolute;left:0;right:0;top:-30%;height:34%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(94,234,212,.055),transparent);
+  animation:scan 8s linear infinite;
+}
+@keyframes scan{to{top:120%}}
+.bar{
+  position:relative;display:flex;align-items:center;gap:9px;
+  padding:11px 15px;border-bottom:1px solid var(--line);
+  background:rgba(10,14,23,.72);font:600 11.5px ui-monospace,SFMono-Regular,Consolas,monospace;
+  color:var(--muted);letter-spacing:.3px;z-index:2;
+}
+.dots{display:flex;gap:6px;margin-right:6px}
+.dots i{width:10px;height:10px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#fb7185}.dots i:nth-child(2){background:#fbbf24}.dots i:nth-child(3){background:#34d399}
+.bar .path{color:var(--ink2)}
+.bar .sp{flex:1}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:99px;
+  border:1px solid rgba(52,211,153,.32);background:rgba(52,211,153,.09);color:var(--green);font-size:10.5px}
+.badge.locked{border-color:rgba(251,113,133,.32);background:rgba(251,113,133,.09);color:var(--red)}
+.lamp{width:7px;height:7px;border-radius:50%;background:currentColor;animation:blink 2.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.32}}
+.clock{font-variant-numeric:tabular-nums;color:var(--cyan)}
+/* ── 内容 ── */
+.inner{position:relative;z-index:2;padding:34px 34px 30px}
+.kicker{font:700 11px ui-monospace,Consolas,monospace;letter-spacing:2.4px;color:var(--cyan);text-transform:uppercase}
+h1{margin:12px 0 6px;font-size:clamp(30px,5.2vw,50px);line-height:1.12;font-weight:900;letter-spacing:1px;
+  background:linear-gradient(96deg,#e8edf7 10%,var(--cyan) 48%,var(--brand) 78%,var(--pink));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 22px rgba(129,140,248,.28));}
+h1.glitch{animation:glitch .55s steps(2,end) 1}
+@keyframes glitch{30%{text-shadow:-2px 0 rgba(244,114,182,.75),2px 0 rgba(94,234,212,.75)}60%{text-shadow:2px 0 rgba(244,114,182,.6),-2px 0 rgba(94,234,212,.6)}}
+.sub{color:var(--ink2);font-size:14px;margin:0 0 20px;line-height:1.8}
+.boot{font:11.5px/1.95 ui-monospace,Consolas,monospace;color:var(--muted);
+  border:1px dashed var(--line);border-radius:9px;padding:10px 13px;margin:0 0 22px;background:rgba(8,12,20,.55)}
+.boot b{color:var(--cyan);font-weight:600}
+.boot .ok{color:var(--green)}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.tag{font:600 11.5px ui-monospace,Consolas,monospace;color:var(--ink2);
+  border:1px solid var(--line);border-radius:6px;padding:5px 10px;background:rgba(129,140,248,.055)}
+.tag b{color:var(--cyan)}
+/* ── 卡片通用（流动描边 / 倾斜 / 聚光） ── */
+.card{position:relative;border:1px solid var(--line);border-radius:13px;
+  background:var(--panel2);padding:22px;overflow:hidden;
+  transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.card::before{content:"";position:absolute;inset:-1px;border-radius:13px;padding:1px;pointer-events:none;
+  background:linear-gradient(120deg,transparent 18%,var(--cyan),var(--brand),var(--pink),transparent 82%);
+  background-size:280% 280%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;animation:flow 7s linear infinite;opacity:.62}
+@keyframes flow{to{background-position:280% 0}}
+.card:hover{border-color:rgba(129,140,248,.45)}
+.glow{position:absolute;width:340px;height:340px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(94,234,212,.11),transparent 68%);
+  transform:translate(-50%,-50%);mix-blend-mode:screen}
+/* ── 登记单 ── */
+.qhead{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+.qhead .ico{font-size:23px}
+.qhead h2{margin:0;font-size:19px;font-weight:800;letter-spacing:.4px}
+.qdesc{color:var(--muted);font-size:12.5px;margin:0 0 18px;line-height:1.7}
+.qitem{margin:0 0 13px}
+.qitem .q{display:flex;gap:9px;align-items:flex-start;font-size:13.5px;color:var(--ink);margin-bottom:7px;line-height:1.6}
+.qn{flex:0 0 20px;height:20px;border-radius:6px;background:rgba(129,140,248,.16);color:var(--brand);
+  font:700 11px/20px ui-monospace,Consolas,monospace;text-align:center}
+input.qin{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);
+  background:rgba(8,12,20,.75);color:var(--ink);font-size:14px;outline:none;transition:border-color .16s,box-shadow .16s}
+input.qin:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(94,234,212,.11)}
+input.qin::placeholder{color:var(--muted)}
+.qerr{min-height:18px;font-size:12.5px;color:var(--red);margin:4px 0 8px}
+.qbtns{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+.btn{position:relative;overflow:hidden;border:0;border-radius:9px;cursor:pointer;
+  padding:11px 24px;font-size:14px;font-weight:800;color:#08121b;
+  background:linear-gradient(96deg,var(--cyan),var(--brand));
+  box-shadow:0 6px 22px rgba(94,234,212,.22);transition:transform .16s,box-shadow .16s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(94,234,212,.34)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.btn.ghost{background:transparent;color:var(--ink2);border:1px solid var(--line);box-shadow:none;padding:9px 16px;font-size:12.5px}
+.btn.ghost:hover{border-color:var(--pink);color:var(--ink)}
+label.remember{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink2);cursor:pointer}
+label.remember input{accent-color:var(--cyan);width:15px;height:15px}
+/* ── 导航卡 ── */
+.nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 18px}
+.nav a{position:relative;display:flex;flex-direction:column;gap:8px;text-decoration:none;
+  border:1px solid var(--line);border-radius:13px;padding:22px;overflow:hidden;
+  background:linear-gradient(150deg,rgba(129,140,248,.075),rgba(17,24,39,.9));
+  transition:transform .18s,border-color .18s,box-shadow .18s;color:var(--ink)}
+.nav a::before{content:"";position:absolute;inset:-1px;border-radius:13px;padding:1px;pointer-events:none;
+  background:linear-gradient(120deg,transparent 18%,var(--cyan),var(--brand),transparent 82%);
+  background-size:280% 280%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;animation:flow 7s linear infinite;opacity:.5}
+.nav a:hover{transform:translateY(-4px);border-color:rgba(94,234,212,.5);box-shadow:0 16px 42px rgba(0,0,0,.4)}
+.nav .num{font:700 11px ui-monospace,Consolas,monospace;color:var(--cyan);letter-spacing:1.4px}
+.nav .ico{font-size:32px;line-height:1}
+.nav .t{font-size:18px;font-weight:800}
+.nav .d{font-size:12.5px;color:var(--ink2);line-height:1.7}
+.nav .f{display:flex;justify-content:space-between;align-items:center;margin-top:6px;
+  font:600 11.5px ui-monospace,Consolas,monospace;color:var(--muted)}
+.nav .f i{font-style:normal;color:var(--cyan)}
+.status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  border-top:1px dashed var(--line);padding-top:16px;margin-top:4px;
+  font-size:12.5px;color:var(--muted)}
+.status b{color:var(--green)}
+.footer{text-align:center;margin:20px 0 0;font:11px ui-monospace,Consolas,monospace;color:var(--muted);letter-spacing:.5px}
+.footer span{color:var(--brand)}
+/* ── 入场 / 涟漪 / 光标 ── */
+.fade{opacity:0;transform:translateY(10px);animation:rise .5s cubic-bezier(.2,.75,.3,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(94,234,212,.42),rgba(129,140,248,.12) 60%,transparent 70%);
+  animation:rp .62s ease-out forwards}
+@keyframes rp{to{width:280px;height:280px;opacity:0}}
+#cursor{position:fixed;width:20px;height:20px;border:1px solid rgba(94,234,212,.6);border-radius:50%;
+  pointer-events:none;z-index:99;transform:translate(-50%,-50%);transition:width .18s,height .18s,border-color .18s;
+  box-shadow:0 0 16px rgba(94,234,212,.3)}
+#cursor.big{width:44px;height:44px;border-color:rgba(244,114,182,.65)}
+#progress{position:fixed;left:0;top:0;height:2px;width:0;z-index:98;
+  background:linear-gradient(90deg,var(--cyan),var(--brand),var(--pink));box-shadow:0 0 10px rgba(94,234,212,.6)}
+.typing{border-right:2px solid var(--cyan);animation:caret .7s step-end infinite}
+@keyframes caret{50%{border-color:transparent}}
+@media(max-width:680px){.inner{padding:24px 18px}.nav{grid-template-columns:1fr}.bar .clock{display:none}}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="progress"></div><div id="cursor"></div>
+<div class="wrap">
+ <div class="win">
+  <div class="bar">
+   <span class="dots"><i></i><i></i><i></i></span>
+   <span class="path">~/study/9/index.html</span>
+   <span class="sp"></span>
+   <span class="badge locked" id="badge"><i class="lamp"></i><span id="badgeTxt">未登记</span></span>
+   <span class="badge"><i class="lamp"></i>系统在线</span>
+   <span class="clock" id="clock">--:--:--</span>
+  </div>
+  <div class="inner">
+   <div class="kicker">WARD NO.9 / ENTRY CONSOLE</div>
+   <h1 id="title">九号疯人院</h1>
+   <p class="sub">9 班专属入口。课堂违纪互动看板与大九班快报共用同一把钥匙 —— 在这里答对随机抽出的 3 道密保题，<br>通过后再点链接回去，不用重复登记。</p>
+   <div class="boot" id="boot"></div>
+   <div class="tags">
+    <span class="tag">🔒 <b>3 道密保题</b></span>
+    <span class="tag">📊 <b>课堂违纪互动看板</b></span>
+    <span class="tag">📰 <b>大九班快报</b></span>
+    <span class="tag">🕰️ <b>2 个入口</b></span>
+   </div>
+   <div id="stage"></div>
+   <div class="footer">© 2026 WARD NO.9 · <span>由 GITHUB PAGES 驱动</span></div>
+  </div>
+ </div>
+</div>
+
+<script>
+/* ============ 纯 JS 解密库：SHA-256 / HMAC / PBKDF2 / AES-256-CBC ============
+   不依赖 crypto.subtle，https 与 file:// 下行为一致 */
+(function(global){
+'use strict';
+var K256=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+function rotr(x,n){return (x>>>n)|(x<<(32-n));}
+function sha256(msg){
+  var H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  var ml=msg.length, with1=ml+9, blocks=Math.ceil(with1/64)*64;
+  var buf=new Uint8Array(blocks), i;
+  for(i=0;i<ml;i++) buf[i]=msg[i];
+  buf[ml]=0x80;
+  var bitLen=ml*8;
+  var dv=new DataView(buf.buffer);
+  dv.setUint32(blocks-4, bitLen>>>0, false);
+  dv.setUint32(blocks-8, Math.floor(bitLen/4294967296), false);
+  var w=new Uint32Array(64);
+  for(i=0;i<blocks;i+=64){
+    var t;
+    for(t=0;t<16;t++) w[t]=dv.getUint32(i+t*4,false);
+    for(t=16;t<64;t++){
+      var s0=rotr(w[t-15],7)^rotr(w[t-15],18)^(w[t-15]>>>3);
+      var s1=rotr(w[t-2],17)^rotr(w[t-2],19)^(w[t-2]>>>10);
+      w[t]=(w[t-16]+s0+w[t-7]+s1)>>>0;
+    }
+    var a=H[0],b=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+    for(t=0;t<64;t++){
+      var S1=rotr(e,6)^rotr(e,11)^rotr(e,25);
+      var ch=(e&f)^((~e)&g);
+      var t1=(h+S1+ch+K256[t]+w[t])>>>0;
+      var S0=rotr(a,2)^rotr(a,13)^rotr(a,22);
+      var mj=(a&b)^(a&c)^(b&c);
+      var t2=(S0+mj)>>>0;
+      h=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    H[0]=(H[0]+a)>>>0;H[1]=(H[1]+b)>>>0;H[2]=(H[2]+c)>>>0;H[3]=(H[3]+d)>>>0;
+    H[4]=(H[4]+e)>>>0;H[5]=(H[5]+f)>>>0;H[6]=(H[6]+g)>>>0;H[7]=(H[7]+h)>>>0;
+  }
+  var out=new Uint8Array(32), ov=new DataView(out.buffer);
+  for(i=0;i<8;i++) ov.setUint32(i*4, H[i], false);
+  return out;
+}
+function hmacSha256(key, msg){
+  var BLK=64, i;
+  if(key.length>BLK) key=Array.prototype.slice.call(sha256(key));
+  var ik=new Uint8Array(BLK), ok=new Uint8Array(BLK);
+  for(i=0;i<BLK;i++){ ik[i]=key[i]||0; ok[i]=key[i]||0; }
+  for(i=0;i<BLK;i++){ ik[i]^=0x36; ok[i]^=0x5c; }
+  var inner=new Uint8Array(BLK+msg.length);
+  inner.set(ik,0); inner.set(msg,BLK);
+  var ih=sha256(inner);
+  var outer=new Uint8Array(BLK+32);
+  outer.set(ok,0); outer.set(ih,BLK);
+  return sha256(outer);
+}
+function pbkdf2(pw, salt, iter, dkLen){
+  pw = typeof pw==='string' ? utf8(pw) : pw;
+  var hLen=32, blocks=Math.ceil(dkLen/hLen), out=new Uint8Array(blocks*hLen), b, i, j, k;
+  for(b=1;b<=blocks;b++){
+    var input=new Uint8Array(salt.length+4);
+    input.set(salt,0);
+    new DataView(input.buffer).setUint32(salt.length, b, false);
+    var u=hmacSha256(pw, input), t=new Uint8Array(u);
+    for(i=1;i<iter;i++){
+      u=hmacSha256(pw, u);
+      for(k=0;k<hLen;k++) t[k]^=u[k];
+    }
+    for(j=0;j<hLen;j++) out[(b-1)*hLen+j]=t[j];
+  }
+  return out.slice(0,dkLen);
+}
+function utf8(s){
+  var out=[], i, c;
+  for(i=0;i<s.length;i++){
+    c=s.charCodeAt(i);
+    if(c<0x80) out.push(c);
+    else if(c<0x800){ out.push(0xc0|(c>>6), 0x80|(c&63)); }
+    else if(c<0xd800||c>=0xe000){ out.push(0xe0|(c>>12), 0x80|((c>>6)&63), 0x80|(c&63)); }
+    else{ i++; var c2=s.charCodeAt(i); var cp=0x10000+(((c&0x3ff)<<10)|(c2&0x3ff));
+      out.push(0xf0|(cp>>18), 0x80|((cp>>12)&63), 0x80|((cp>>6)&63), 0x80|(cp&63)); }
+  }
+  return new Uint8Array(out);
+}
+/* ---- AES-256 解密（CBC） ---- */
+var SBOX=new Uint8Array(256), INV=new Uint8Array(256);
+(function(){
+  var p=1,q=1,i;
+  var sbox=[];
+  for(i=0;i<256;i++) sbox[i]=0;
+  do{
+    p = p ^ ((p<<1)&0xff) ^ (p&0x80 ? 0x1b : 0);
+    q ^= q<<1; q ^= q<<2; q ^= q<<4;
+    if(q&0x80) q^=0x09;
+    q &= 0xff;
+    var x = q ^ ((q<<1)|(q>>7)) ^ ((q<<2)|(q>>6)) ^ ((q<<3)|(q>>5)) ^ ((q<<4)|(q>>4));
+    x &= 0xff;
+    sbox[p] = (x ^ 0x63) & 0xff;
+  }while(p!==1);
+  sbox[0]=0x63;
+  for(i=0;i<256;i++){ SBOX[i]=sbox[i]; INV[sbox[i]]=i; }
+})();
+function xt(a){ return ((a<<1)^((a&0x80)?0x1b:0))&0xff; }
+function mul(a,b){
+  var r=0,i;
+  for(i=0;i<8;i++){ if(b&1) r^=a; a=xt(a); b>>=1; }
+  return r&0xff;
+}
+function keyExp(key){
+  var Nk=8, Nr=14, w=[], i, temp;
+  for(i=0;i<Nk;i++) w.push([key[4*i],key[4*i+1],key[4*i+2],key[4*i+3]]);
+  for(i=Nk;i<4*(Nr+1);i++){
+    temp=w[i-1].slice();
+    if(i%Nk===0){
+      var t=temp[0]; temp[0]=temp[1]; temp[1]=temp[2]; temp[2]=temp[3]; temp[3]=t;
+      for(var j=0;j<4;j++) temp[j]=SBOX[temp[j]];
+      temp[0]^= (((1<<((i/Nk)-1))&0xff));
+    }else if(i%Nk===4){ for(var j2=0;j2<4;j2++) temp[j2]=SBOX[temp[j2]]; }
+    w.push([w[i-Nk][0]^temp[0], w[i-Nk][1]^temp[1], w[i-Nk][2]^temp[2], w[i-Nk][3]^temp[3]]);
+  }
+  return w;
+}
+function aesDecBlock(blk, w){
+  var Nr=14, st=new Uint8Array(16), i, r, c;
+  for(i=0;i<16;i++) st[i]=blk[i];
+  var addR=function(round){
+    for(var k=0;k<16;k++) st[k]^=w[round*4+(k>>2)][k&3];
+  };
+  addR(Nr);
+  for(r=Nr-1;r>=0;r--){
+    /* InvShiftRows */
+    var tmp=new Uint8Array(16);
+    for(i=0;i<16;i++) tmp[i]=st[(i&3)+4*(((i>>2)-(i&3)+4)%4)];
+    for(i=0;i<16;i++) st[i]=tmp[i];
+    /* InvSubBytes */
+    for(i=0;i<16;i++) st[i]=INV[st[i]];
+    addR(r);
+    if(r>0){
+      /* InvMixColumns */
+      var o=new Uint8Array(16);
+      for(c=0;c<4;c++){
+        var a0=st[c*4],a1=st[c*4+1],a2=st[c*4+2],a3=st[c*4+3];
+        o[c*4]  =mul(a0,14)^mul(a1,11)^mul(a2,13)^mul(a3,9);
+        o[c*4+1]=mul(a0,9)^mul(a1,14)^mul(a2,11)^mul(a3,13);
+        o[c*4+2]=mul(a0,13)^mul(a1,9)^mul(a2,14)^mul(a3,11);
+        o[c*4+3]=mul(a0,11)^mul(a1,13)^mul(a2,9)^mul(a3,14);
+      }
+      for(i=0;i<16;i++) st[i]=o[i];
+    }
+  }
+  return st;
+}
+function b64dec(s){
+  var bin=atob(s), out=new Uint8Array(bin.length), i;
+  for(i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+function b64enc(u8){
+  var s='', i;
+  for(i=0;i<u8.length;i++) s+=String.fromCharCode(u8[i]);
+  return btoa(s);
+}
+function utf8dec(u8){
+  var s='', i=0;
+  while(i<u8.length){
+    var b=u8[i];
+    if(b<0x80){ s+=String.fromCharCode(b); i+=1; }
+    else if(b<0xe0){ s+=String.fromCharCode(((b&31)<<6)|(u8[i+1]&63)); i+=2; }
+    else if(b<0xf0){ s+=String.fromCharCode(((b&15)<<12)|((u8[i+1]&63)<<6)|(u8[i+2]&63)); i+=3; }
+    else{ var cp=((b&7)<<18)|((u8[i+1]&63)<<12)|((u8[i+2]&63)<<6)|(u8[i+3]&63);
+      s+=String.fromCharCode(0xd800+(((cp-0x10000)>>10)&0x3ff), 0xdc00+((cp-0x10000)&0x3ff)); i+=4; }
+  }
+  return s;
+}
+
+/* ===== 答案标准化（Node 与浏览器共用同一份，保证密文与输入一致） ===== */
+var CN_DIGIT = {'零':0,'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9};
+var WEEK_MAP = {'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'日':7,'天':7};
+var TITLES = ['老师','先生','女士','同学','班主任','老','哥','姐','班','sir','Sir'];
+var FILLERS = '和与跟及还有到至第共有个名位人节周星期礼拜堂课,，、/\\-~～.。 ';
+function cnNumToArabic(s){
+  if(s === '十') return '10';
+  if(s.length === 1) return String(CN_DIGIT[s]);
+  var m1 = s.match(/^十([一二三四五六七八九])$/);
+  if(m1) return '1' + CN_DIGIT[m1[1]];
+  var m2 = s.match(/^([二三四五六七八九])十$/);
+  if(m2) return String(CN_DIGIT[m2[1]] * 10);
+  var m3 = s.match(/^([二三四五六七八九])十([一二三四五六七八九])$/);
+  if(m3) return String(CN_DIGIT[m3[1]] * 10 + CN_DIGIT[m3[2]]);
+  return null;
+}
+function canon(s){
+  s = String(s == null ? '' : s).replace(/\s+/g, '');
+  if(!s) return '';
+  /* 1. 星期：≥2 个「周X」→ 数字串（升序） */
+  var wk = [], re = /周\s*([一二三四五六日天])/g, m;
+  while((m = re.exec(s)) !== null) wk.push(WEEK_MAP[m[1]]);
+  if(wk.length >= 2){ wk.sort(function(a,b){return a-b;}); return wk.join(''); }
+  /* 2. 单个字母 + 数字（教室号之类）→ 字母转大写 */
+  var rm = s.match(/^([A-Za-z])\s*[-‐-―]?\s*(\d+)$/);
+  if(rm) return (rm[1] + rm[2]).toUpperCase();
+  /* 3. 纯中文数字 → 阿拉伯 */
+  if(/^[零一二三四五六七八九十]+$/.test(s)){ var d = cnNumToArabic(s); if(d) return d; }
+  /* 4. 纯数字 */
+  if(/^\d+$/.test(s)) return s;
+  /* 5. 汉字+数字混合：剥离连接词后只剩数字则取数字 */
+  if(/\d/.test(s)){
+    var digits = s.replace(/[^\d]/g, '');
+    var rest = s.replace(/[\d]/g, '');
+    var allFiller = true;
+    for(var i=0;i<rest.length;i++){ if(FILLERS.indexOf(rest.charAt(i)) < 0){ allFiller = false; break; } }
+    if(allFiller && digits) return digits;
+  }
+  /* 6. 剥离称谓后缀（姓氏 → 姓氏+老师） */
+  for(var t=0;t<TITLES.length;t++){
+    var suf = TITLES[t];
+    if(s.length > suf.length && s.slice(-suf.length) === suf){
+      var core = s.slice(0, s.length - suf.length);
+      if(core.length >= 1 && core.length <= 2) return core;
+    }
+  }
+  return s;
+}
+
+/* 解密：返回 Uint8Array 明文；口令错误返回 null */
+function aesCbcDecrypt(ct, key, iv){
+  if(ct.length===0 || ct.length%16!==0) return null;
+  var w=keyExp(key), out=new Uint8Array(ct.length), prev=new Uint8Array(iv), i, j;
+  for(i=0;i<ct.length;i+=16){
+    var blk=new Uint8Array(16);
+    for(j=0;j<16;j++) blk[j]=ct[i+j];
+    var d=aesDecBlock(blk, w);
+    for(j=0;j<16;j++) out[i+j]=d[j]^prev[j];
+    prev=blk;
+  }
+  /* PKCS#7 去填充 */
+  var pad=out[out.length-1];
+  if(pad<1||pad>16) return null;
+  for(i=out.length-pad;i<out.length;i++) if(out[i]!==pad) return null;
+  return out.slice(0, out.length-pad);
+}
+/* 高层：用口令解出姓名数组 */
+function decryptNames(pw, enc){
+  if(!enc || !pw) return null;
+  try{
+    var salt=b64dec(enc.salt), key=pbkdf2(pw, salt, enc.iter||100000, 32);
+    var vf=aesCbcDecrypt(b64dec(enc.verify), key, b64dec(enc.iv2));
+    if(!vf) return null;
+    if(utf8dec(vf)!=='KB-VERIFY-OK') return null;
+    var pt=aesCbcDecrypt(b64dec(enc.data), key, b64dec(enc.iv));
+    if(!pt) return null;
+    var arr=JSON.parse(utf8dec(pt));
+    return Array.isArray(arr) ? arr : null;
+  }catch(e){ return null; }
+}
+/* 高层：用口令重新加密（用于改口令，产出新的 enc 对象） */
+function encryptNames(pw, names, iter){
+  iter = iter||100000;
+  var salt=new Uint8Array(16), iv=new Uint8Array(16), iv2=new Uint8Array(16), i;
+  var cr=(global.crypto&&global.crypto.getRandomValues)?global.crypto:null;
+  if(cr) cr.getRandomValues(salt), cr.getRandomValues(iv), cr.getRandomValues(iv2);
+  else for(i=0;i<16;i++){ salt[i]=Math.floor(Math.random()*256); iv[i]=Math.floor(Math.random()*256); iv2[i]=Math.floor(Math.random()*256); }
+  var key=pbkdf2(pw, salt, iter, 32);
+  var data=aesCbcEncrypt(utf8(JSON.stringify(names)), key, iv);
+  var verify=aesCbcEncrypt(utf8('KB-VERIFY-OK'), key, iv2);
+  return {v:1, iter:iter, salt:b64enc(salt), iv:b64enc(iv), data:b64enc(data),
+          iv2:b64enc(iv2), verify:b64enc(verify)};
+}
+function aesCbcEncrypt(pt, key, iv){
+  var i,j, pad=16-(pt.length%16);
+  var p=new Uint8Array(pt.length+pad);
+  p.set(pt,0); for(i=pt.length;i<p.length;i++) p[i]=pad;
+  var w=keyExp(key), out=new Uint8Array(p.length), prev=new Uint8Array(iv);
+  for(i=0;i<p.length;i+=16){
+    var blk=new Uint8Array(16);
+    for(j=0;j<16;j++) blk[j]=p[i+j]^prev[j];
+    var e=aesEncBlock(blk, w);
+    for(j=0;j<16;j++) out[i+j]=e[j];
+    prev=e;
+  }
+  return out;
+}
+function aesEncBlock(blk, w){
+  var Nr=14, st=new Uint8Array(16), i, r, c;
+  for(i=0;i<16;i++) st[i]=blk[i];
+  var addR=function(round){ for(var k=0;k<16;k++) st[k]^=w[round*4+(k>>2)][k&3]; };
+  addR(0);
+  for(r=1;r<=Nr;r++){
+    for(i=0;i<16;i++) st[i]=SBOX[st[i]];
+    var tmp=new Uint8Array(16);
+    for(i=0;i<16;i++) tmp[i]=st[(i&3)+4*(((i>>2)+(i&3))%4)];
+    for(i=0;i<16;i++) st[i]=tmp[i];
+    if(r<Nr){
+      var o=new Uint8Array(16);
+      for(c=0;c<4;c++){
+        var a0=st[c*4],a1=st[c*4+1],a2=st[c*4+2],a3=st[c*4+3];
+        o[c*4]  =mul(a0,2)^mul(a1,3)^a2^a3;
+        o[c*4+1]=a0^mul(a1,2)^mul(a2,3)^a3;
+        o[c*4+2]=a0^a1^mul(a2,2)^mul(a3,3);
+        o[c*4+3]=mul(a0,3)^a1^a2^mul(a3,2);
+      }
+      for(i=0;i<16;i++) st[i]=o[i];
+    }
+    addR(r);
+  }
+  return st;
+}
+global.KB = { sha256:sha256, pbkdf2:pbkdf2, decryptNames:decryptNames, canon:canon,
+              encryptNames:encryptNames, utf8:utf8, b64enc:b64enc, b64dec:b64dec };
+})(typeof window!=='undefined'?window:globalThis);
+const QUIZ = [{"q": "我们亲爱的班主任姓啥？（一个汉字回答）"}, {"q": "我们每周几会跑步？（周一答 1；周一和周二答 12，从小到大）"}, {"q": "数学课代表有几个？（一个数字回答）"}, {"q": "我们是几班？（一个数字回答）"}, {"q": "新学期我们有几个新同学？（一个数字回答）"}, {"q": "我们的教室在哪里？（如：A402）"}];
+const QBANK = { iter: 100000, list: [{"q": [0, 1, 2], "salt": "0STBKQnG7TjIU2J4lVNihA==", "iv": "IdsJgB6VdOwNixuqcA+VMg==", "data": "9mIz5xMXNdvif/RUzKAgp8wedp66c/FDY3Gse4NpIkZZSDV3TkOluWlReLjLMn8izSgH/5Zw3H+eWYu2GY8UX1P7bGnIdDqPHEnbvDCcpla+BL7jpfwpZkWa0DjoT5xJjlzFLxNdvGFoGtXZMJebcYiTyYLfQ7hSw8u11FedAPJnPFZkr6rFxGYWO+oUaScu6qELeNHwATop8u4nbDfKmCeEFBecIIstu+e2UrF31IvsdYsUKJm08cWOWMl2F6Ie3EMiAXSz+1q0FR/+BPCeaVnbdMoMWL7B1z+mIMxFIUJ07pw5h+epTTcD3a96U+CVUPktFBO7Q2n8XCywOICI6Ql4l1ajyL6aSXNZavmWbnxJnpTqzbIdjqNU0LvgTL2xkFOFXozQZneCeZ+fQw5MvAPpbe0NDsI4ry+gFUNzUgzfaqz/2QF/yb5hPK6gsnXirgGnLegVCZNJmJ/ckWWIDNcCA70srfOhhtNkRWg8fdoac9/LjcJnOaL6d0jEEB594wPxF2qveDxdrkTpVH9AVHyqkUHLkIZuzl8Yd9pXlYE=", "iv2": "Nh49BYL7jfbkSGRctRdXRw==", "verify": "KA+npIGmS2EejD5FQqqwrA=="}, {"q": [0, 1, 3], "salt": "Trs0I2kc1vStOL3d0xUHrQ==", "iv": "oo/PBy7S97F2ZSPUACy2eg==", "data": "f9xaOC4FlDOx5Wtu+yYoJXy2YJ7pUxC8HIt5c9KNGMj4aJ71QfpCGrREE6198hNooXkRFduZQLM3jpCDLaZ+z6XUer97HVUOT8NbxiZzdqQ/0F5Q0cLy+eQNLl2YSfk06FJSXOMbcNXMBH44cf4yRBRlqTr1SaA5pfmoUdMYll5+DRUhrd9dwnFIts9vVFGQw1hHXZ8w/Wa/7fAMQTGz1MCz33YYSfzLDe22r262yyvqhmTepk6tx2nb1eFpYRLHxGp5JvM2FSrkt3xcgmkYFi+b1TtfvfIXDBhX1SHcPJm/tMPEm70vzIIr1X+2BTgYwGTIHsvJunJHP4VVnYJf03Cz0tbOsR4qKv8c3ufrn1++M0taguv4kv4tCTIZ/RrxC9/YX+kVJr+2wm98AB2zlF9ipR+ASX2Iuun5dEn8B/gEsG8tVfdKxZE/SwW8wSWGpMRLoQ49HMKKZPt2nv5yenAtAHOGA1cWz0FEoMI7PuhBXNqksEFZbrOY37wrDgXGKImgF5hB3n972SbWVohWfRYxJLJ/wYEj3U++v4gRKsw=", "iv2": "37hESk+TKM5a5CQqGMpySg==", "verify": "LSwsdnFacxI49PGPuQcflw=="}, {"q": [0, 1, 4], "salt": "MpAJGT6l9y530CmXVR6X8g==", "iv": "+RwcimTwKfSPI+WQw0df6w==", "data": "HqiB6dAnmiAgLP80L6DvoYJ8GnmbfVe7OZWCJCQ6I99rhfCDm42cH5MPm3M+JwgrIXap7kJmd5HV59UeXmlBvKeVysXrzkwxbWwGqAmbRDVQXa2o/kAHWwItysal0Y02LsmwCwhsKoop4T4Bp1fBtderxdVBhFSDem7BSz1d5by6kF+G/LclbeoUKD+h6oyx/r38KiNWFliXMZA5/cjcs4CKjkmXHcB+MvjDL+DsYYquDgUEBwvtfHa62c1dhDV66vIOrbvzO5SOshd2DfdNUOdBjuAC94REKLb/GKRy/KX9wEvjoRK5okNEl7VHuSlCEocCOVQdC3k69jGqBp4nLRMfOLNs/ozGYJmlevaYL5p2qwFaENaZbQr6dfH/3g4Ut+7cLKZcfbTijzScQTkARemtipHpDfpjfY5FYOPCncuINEpqxdmFucFL69v4bziXndHAPs8WIkzfYCdg9H8tYr8J1Zh24oSTyhybpjWjidiY6CP/xmocC9W7VQIzNUqcWlmh2jDD4lpyP/mnvP9TYFuibNxeup/Gj9LCmCRNolw=", "iv2": "VXQHHMaz4mCfMB0X/+pPTQ==", "verify": "88lfKUxwUNKCmwuxkoporQ=="}, {"q": [0, 1, 5], "salt": "EqO5Z8KdJ4KepC6XyWxFfw==", "iv": "0xKRdCbj8QIaKRas4eJs6w==", "data": "n9seZMDy2gZf3bLKSODy8U+FarpqmotOvWEbuxDa35DLiVIT7zDt03oK2dWdIlanulRFAZc4BiNyC8ClN9RMShqBZIVhGjlegp1j/mjnWGW8b2zf5kpm3EJvq/3Mj7gLyV+csWyb/N3cCIKjp9ZVtNOKl98B2LiyjDTaYYiA41w6fxsmkhm02nFNhApK5J33IdO4yp5G+cJY0y/gtyJmQdN6h8/WNVTX9RgecvFAH+PUTBEPHeN9HJUA1oP201PPyDZhoBZt0idb1LdiTC0cToeZgepLRR1E4NZVAR6Q3KLkI3FNXw13BMGMV9lAVbsXY1GZdTVbiOC62pdlOWRfR4EF37TkXkfiMOy5z23YozF/4DNOxf5JUKFEhZeEXvpDr/ObMFb8gelVxdx1XKlRsocIK6mVqAaTKGWQcYGXTAx1rmA89llwczZ4PB+9SpIrTL/M8bLlAsUFfeBlMY9L4RkJ3XXU8vMoFOshPQGqZBX5QEjNhDLT7QNhYle7oWxg0LyW4nj4SjPxPhDETHmKqgN+u0U/zKAqVhcWaXlCP/c=", "iv2": "Oelgan2+JOOEJ7Ogkb5eig==", "verify": "gvDFNZSHBMEGiY5qdcJZmg=="}, {"q": [0, 2, 3], "salt": "h57EM1mqrHE/N3DeGtSKmQ==", "iv": "LQGsVz+/I+mwC9WX0l4UOA==", "data": "Gt3+DFiZuQ3Yr14YQzQpzJO4vcPgPlFlIgqFYLTvyCKl5lGte8J9S0hNm7+LnnRnHmtdM2XNBLLTkGOgGyJLE1w+3fENqFvvfjt5cUobnqOQ4H6B1GTO7uchr9TehbxDJ3tUCY03VA4/LnWuT2ZDc2o2S32M4dthXXw0W4bISTlsCpKQoWdLyG+Uc1pTF4CQQg7WKGpKRiPla/L6P23QgusWg5CfU30/UUN6EKLXQtqlaahkrAWFfgx48Rn6pGYlFDNZgnUhISDZQXRbctRWulJSuthSelNth8qcBTB2EhqsKDq5iuATegk72FAbe0V2A5E0C2qyFm5H5rGBbkNIORGoq6WXWoUDrsPG15bM4oTZjt2Ku7vlWQsEkdirNHDSeXXBGwnx+sH7KsV+sn4lvk/RgYMB9xAECL8l/InrGDuvYrLSvFdQY6R13ZuPS6yq+W6/an0Pz2eBt3pIam4E2Qnw66+Gz7vLWfCPcK/nbMEVV89gnKdMeDNUbOpsufUQsqIZzSgQs//dXzQJWbB/X4j6vlLsyUkyUegbCB9v5Z0=", "iv2": "4m+yYjhS+9n8HhTJGnLRxA==", "verify": "jr39JP8Fs4k8Ub+rseocpA=="}, {"q": [0, 2, 4], "salt": "cCfSwsmo6rveaTx7YjYV0w==", "iv": "aFa+Vu/EKVZFK8ZJuF+S1A==", "data": "FzHz3mX2r55Br+N7gdoXOywicsJOvT0pVScE1HnOx88xtZoaKLoubQ01axEPW5FIaSwEKRJVGOU/w8VJy08xYdqgiRxI5jPL2U3hG4lTYW4+LAetSxCX51etROrwPjQSlH5s7ZvmYxyZyWeE5el8Z/b1bpLaNFsFOMLgcMx6UHJ6KJcHnpTXBmeZsaNi86DtfMRk+Zy7ez2Old4fw03sCB37W+JdgV2y0+O9ZdAIySPFqCkK9H08cL37qyj0DUHm0USND5UtVdmnaxJY/T9EOp5aYCdZC1M76YQiWaFRJntqYP2nAh9lYGWJzRqcK83q5SjF2sxY3PwLffKUYFprrvrj+dOSB4Qsa3njupvZDwAgpuHWYkxFz9zJuUnero6BwFBcMSQ7EF77gtstn/vz2Xr0Ib7Xm4ZGSNLDAQZ1EkJmPbaRq0BhC4yzdk1E0KNLnaAGLZZ9HyDHqQU2Qkvrl/PrFzK8CXPh4+HadpZTzfCVSiFvmteqCFH9uMW7VqY0mFCtQUs/V9ZgtVMDJAp5zRSKIkv1z2xuqgRtYKQlYOA=", "iv2": "PY+fqRJgoynA/GGRi6CjPA==", "verify": "hRt3D1yveuMcXMxuLuPZEg=="}, {"q": [0, 2, 5], "salt": "+UPBOXweTYd9x5nFpYKsiQ==", "iv": "4OeNA1zOYn9ZImpALf5Grw==", "data": "kgVESan50WGypH+iU/O1OW0P47MOJKfxdOHi7l6r2BrUKfAPK2POLO4QO7Cwh9kc+vJ+VRnV3A49vJDXpen5dIxC2Kc11W2tZorb+taf2bOywS1lPp+DJPWjtLOwqV5luEB3snNrClhxzlA2f4QafxpQpt8a0XidF+qPgMxcOU9B1c3/wOA2XoWmjH5I08ocjbkoSMnAZ/d479EiZpy6qSqQ6UQ03l+4w890PwK1cQ4XLU3ETbdZQb0kGdfeaVX/O7MY/337tS4iX7LRxm3DkolqmUKGeHKlkvqU5IP3ZZbwVEUj8ZcrD3kThE2ZOexw7yXYd+Dh8YasysMa9R22Ojb7cbtmGgNPmtcL6Dsa7IbKHUd9bjWN25fYnjBa6DHV/1ViCOg44/+Q1CSFZMJZul8P8/N+8njX2pGv6Gv0jhaXfzx99M1IcEs1J7YNdrasBBX3DPF1Y/smSHMK7bzU+RXzR9VE4it872ZQLW5x2DIOim5LeUqLhi59hom0P2gkr+4Uzv52t6GK6bTI2342bmvH6emmQBOJnYi/2dbH7S0=", "iv2": "Kvcpvc5UPu6uCM34Bgw3yA==", "verify": "AhZGfJ6wQ6zlrxOgDiPpTQ=="}, {"q": [0, 3, 4], "salt": "Kr8wB74dg56E3Sn8QbHd4Q==", "iv": "lF03dUa6hAuj+RKIK5skcw==", "data": "GCsh39i0cU+rXrPz0Eu1kmMm/AiMw3J7Cl9Vu214q4XaMp6B92AIWzZf5wv0duFUsNKo0h4Tpz1uQ8MjJyDI2UTkUCEHbWC6F0M1qUp5kwDnBL5CeDTeFe7LFrOPx93OH55qYDZtuBbdUuN7ZQc48gTPN/iF/auFLBPnThgEIMid21+ZYOiiCrsbV+jKixqj4ZK/fK+Zjy7ovXHcvRKH7T5IZSw+NdddStAQpJ3pBUHhGjFptwE8mgvWXkbdexNyAr0hjDufFc2+ij7afdJ6YL41fiMwcYnY4XoVadzRqIHDIii3IxamAhwu2ON42zRltKWiV3+0/3DgcCSIJqVD6ceit0sCQA/MaqbYHU+UbWIdvFuZQETFe/lG0JAUWCcY4YwF/nO1dz8391ZXE5ytaBG2TclJgtgQonYNoNF4LLANxaCighayKNw2c7OaGihoyGJ17VZCYfCtR+qOlNRRInom2OtFHfunUaqfQkEou5PUeFW9vSKa96K+n5zKbhAt+3r9vwrNWd5lUTV6z9X+KsGM9RLV8rwpjNtwa+nzxBI=", "iv2": "bFyRoJGPRCZLHz5AtkNk9A==", "verify": "CQWU0ITeuipTsnvAo5yqsw=="}, {"q": [0, 3, 5], "salt": "YGnVk9ga/af/M8kGL14sNA==", "iv": "b4ggg2vBdDr6oqRhzlRSTQ==", "data": "PHY9bsdvE6Gam6P5Wn7wnFQpHP5hJURZD+nXqxCErqCxqFAsJViIsrlG715FFjMvX7Rh5eFdXUx2gmXrGtVHVMOcc5H5TfgjyGqkvQVQbTLHXIsviGa3153mn7sPneDjv0+cvXSXZrryul20RlTQzt4UmGPDzfsAJ6jbXPk4KxNpEI9KO+3DyezI1VLSG+n3Whxl6BBnmQgu6IgdzFaRe9yeHx7FuK9Hc5A0p0Cc11t870jpaAsfUP+k0MDGvq9ezmUwhyRwtzXxfiBNMLx8HLp9F/FgdpZlE66FPiC7unnXOzQ6kEb0otwltTHwdmMu3Wp+JBmo6QERbp4kHHpv72G/k7FjxZ6N5nEe0gzIhLjaohz7yVr0gamGTQ8T9vJzKfMbN7I0Djp8J/4ovKxBfRXLUKaDkSt4LWAhMX8B0LKz0QwarenkW3Om8xvXAKvfCzX5BrAQHkinxZEJXIDrmc5nXtZhzhAtTu62DVfdolzsCJx4YDflywl6bCHVHXMRT/YboDIQ4U5mqZHve1hszbi8V7FGN8Cm9ccKdps5fbg=", "iv2": "Eq0H6Q82xUlhX9cMTfukww==", "verify": "Cd29lK+4s498Ew0mI7yoGQ=="}, {"q": [0, 4, 5], "salt": "vo77/sIyAJYjXf2Cbr9L4Q==", "iv": "tFl2VNja5mcPhgqi1j18mQ==", "data": "3JL37lsO2ORaQYgymXuaiV6VHmT2Wt6nZn1V9okewsBuwh6xrpNmDFBCCohm+EIjZOOPIe4/FFfW9h5embovb7+nTLbzv6+H5jJxCZB/QmpM5aWMRfWC2vnsD2oJuABRwITVG2BnI6TltJCO9fdvbiwB0Zehg0RNBzTiCbxLZ3ECx9UQNeXhKFEqYnT5Bgn5kVfMoL8F9Vu5hSJr1UuYvlpX4X9vKKJVcqGEcgIhq74g5QD+h19yRSVWkSRKo+ZA58vDtvYx1NVO/dUqbURM27Dxtx6+sEFwOdmacAzN7ynRP7AhspDT2FV7SdAYa4+UifjEpoSb8cHRC/4r29QEJHdTwIC8AUqtALl7uwLmdclLB2xg2ijjH+a3jwb5I4HZO0FW2ve6QgyxqpYmNnUPP1q9yoHoWTaA1n2Pz3xZ6aGiDSfseeaCXTGNI3nNeWoYjzuOvkYqPdh8owQAzDCKFCdqIjqFYaSDWThPgNnK09o2RCXpuz46Q/IqWtheMjQXln+zH1kXbsc6tb6cThaP8PRPdWJPUvmnQgd2XHpebc8=", "iv2": "y1uj7yWP8HosyLLeL27BBA==", "verify": "sqZu05uwlAWcJt26/kXdgg=="}, {"q": [1, 2, 3], "salt": "9/ePkRXSnmZ/GicdJusCzg==", "iv": "plxJkdsy+S2nfE7GhPRiTA==", "data": "O+CWzfy3jT95fFfxmflvqTxSthn2ZfMZk3QnDxQnxYN968cTvb2QzWF1G45UR4LXpYv6T0OsB3ZaPxMpD5xGCuMGwqb3qeLy5jhAvwfdy5JD+6A6wjsPztgi6H96xQivjqCI9XBk1Q4Fph/2YO+Qdof3IfUk93laCwsHdNaEUZh6prWuHqttPm1bVK+updU3oSXg/kiIxkjNj0Jl3AhCuTQ8En37J8EoE1Cy1eV2flqTAwqYN1iKYVuKBbWpSj6kJ3M8wtqCpV6hVUTZLoqNaL9XxzK2mhA22zKGAf9+CoUUQdAnVlxv7+CQywDfJkeDjiLK6kiBsZD2BEtD1kKswr5JUDsazocnjEMLVJR7vLXw3hRFLDfCJte0J+rbv0reOf+W0LiwU/39TOvhDOQ1Nlw9RuVJ0gDfCqb2B/Lth9Ct4qtuZTN303WsAqxbSnb2U0mWjlTqYuo4E/JYFWWwCPPDWsuf6sjzpNTDKS67TUKZvUgGBknip42IQs3mRhBPAMqig7bVgHkm2Gv38Hj8mJWdTRwU05sqoIrozeYrnDg=", "iv2": "POJtQS8w83oIf91TbELoJg==", "verify": "KC2uJHLhlez4IS9hFtDN3g=="}, {"q": [1, 2, 4], "salt": "zkmm9ltRfR/yvrGL790wDQ==", "iv": "fjiW7M1zhsHFzZ++QXU1oA==", "data": "RRFnxp94VM7CKTv92O/SjRqOkN0Mi5J3xOnkdbLFF6RFEb8t45NQSn6JIxNvu426aphL4e6Zh/rgYUzMyIm/lCMMVnnPaP0eKdA4C4xD7h1MIc2i8NgDUM5VPM1Yv/EpAS7xgZ1SnWUnECyR2cy4U8qRX4mxRPhqteiG3vkKnTbmjyaWQsilyYZaDDnQdgfw2pve44MwAcDyg1GWVknA8wxX3ubL8GeSLve0lc/NO0OejHDziZqgKSuH/XXszMvOEbX44rSoWyvqGbd4LrY3anW81AdVT8WLbVjhdTLT/IrNjl2K1mxM2CQ4m1Zri3GIZpaWmsKjPv9r+IMCAliGV0DzPjyjtMa0ZMCdrZUjIkYHYEPTj+PVXrrrovxRYkl+NqqypLLrxsuCu7UBU6afLLBTYNSYqJV42sVuaFoIuhDRaejgUGHSTIFlPy2kEFFx9GTlDb2+377F7CRMhD8AORhrZ7k1bjZxOp6UUwU+ikuWo8sNzbeKft6tLXFWs2X++LkQpDqgAn2PscouO+aJazGhuzioqnoIpk1SrdLk9Wo=", "iv2": "1QCx+9jEqR8TE0RBi1mWIw==", "verify": "yYa8av2AbWdijNm1yjqXgw=="}, {"q": [1, 2, 5], "salt": "r7D+7MpXgsxlqAbcaraeyA==", "iv": "R5HDFBUHnixJEdKHU75xOA==", "data": "ZSGPPZJPuAi9nW8c756+TVuJhcR7K3BpSwlXh0t6rx8hcad77NK4BMoGB8RHsqzYStT0diwckix7nFwFldkgL5/5b0Ro9C6FjNz8beciktH6TCiiOxwwaqU8x5jwDfF/OZxLwjLElaWJnufEBI6IUVb6L14dUET78pTzHOlCLTTsAy5bzQZ7lRjStI/SP4GbAy9QGqlRuDUT5t1k3AAe+xb7yrJhr7w9WiN4fpluxwaElDO80jHlxQU0Y366luS2vt/FY+c6JrS9cTlMNUS65NK8ySw/GaKlJGqsPFEjWQPnw0COsMwARpz7h29FMA4XxwAZni/DwzZeiALwhfs1Mvd07jKKObEucz2Obo4+E1nNZW1gJ/KfujcgDF+6sjNAz+ZR3fEbQOZJLO3yNWv9xD4rxdF0yI8dw3oQSY+NAOLsWWXeBEsQKTEgaXyVm+Esi1V14GswoanyvUfQnH9PNdxr7/xdROT1NGZNp0e91uj/1QfPKWjD33AD1uMcQPgZtzzbHtiuWGTVEY7oOnW0Fgs4WA1EHFFdy0+KPTGvxd0=", "iv2": "iVicMA78KNPzpnNr/CdzFQ==", "verify": "ziZKKewNmdZ9RToGv2MkDQ=="}, {"q": [1, 3, 4], "salt": "/EDD083oayJbgWarsiHMCQ==", "iv": "RLQHIvhBcUeuv+EeYlyRCA==", "data": "fMtwLyOktfS7XWB4V3CXd+0/z8xIgqEhANSLdoEPRcx4BLS8vPlsk9mDt/hJVnzn/3pl0ncelvnd1AkGi1+Up7+gHuacrrig7aTHWvo8DL1T9dS9yb5xyCOBpOLFQkeJGMITWKZDZAKP/0Hpp234GxR76bv27HVEJbTIJj8DOpVAq5S7ps0qk8sM2hdNmTOH+YfJMIhpQt9vATHQPDe02LioBVryjgrvRRov8Snqm9wSCAR1YXS3OglwXLtsAbcZhK1LZrJSHbPkKbdr4cukQxAIOUdAizKYKrJsUXTT0HieTbIAlgCY2njmv6d963knhkUml48dcEiHoy7jANVjAnJToOpKtUCDmMPwzc2Ww8Ka2EEH4FghwD8ZfoBq7C7FveH9SOvFaGa3rj38vnZ5Xl76BwokGSRrFhxDEXsErpPAHVjgifoeBH11+QyawpqjizvNUFUjLpYmSvbOwZTIH+iVIOGBIoGkcScXJ0zxFGv9j+H0QWFk601kPgAV0saySa56IY+kIWHWDilS6iHdZkYrRTGCewYopB5olnGBjzU=", "iv2": "lgSjx/LnAQdvuMzKB+pgkg==", "verify": "5SlwBbYQ61PIWR6RKjJmnA=="}, {"q": [1, 3, 5], "salt": "yklJW23OEHDfDqhuFEd8bw==", "iv": "atCkjsh4AOQRL7p43+aa6w==", "data": "/SBKWyTCcxy/e7cNueZ7/FBYNPVxybF+JobDW98XXVlMl/ViXJOQPVI6zsv2RMkJNoLVv5pUw2uG3W9UcS/cPl6Zrw0l8zEcYLzQC3xWEW74Q8l0EGFF9+0dVIXT9+HbP0GDCpqRnDZ/i+ETSK4gvGGC1RI5mbePIIRAR6R/Iii+BNxDJXGWpbcsjep3GxYFeSJKWtlvjJIlnUCJBLKwlZgSONoTD6KrZbymgHSshv+qVD2sKNZoLs96zJGguwvq3XM7S9lLJaSp+b2GZtwgFlRHbuASfzESmGCr5WeiB8hL8XaU5iLdmQUZhBTHFdyBhBMWSEIZKI8f+vxVr9dxoqU9PesIWcA3TAxPwyBQzh4KPisiYfQu+XceBikTcagc6VuAqW2r8ThZ2KlMsGZSZRSqtu6OtPR63K27G5shm1pedR7T2BVVTaKlgcocd3TAMU9cM9uOEE1SnDsgbgO35YSqTyz7ZXZaws1O7L/vQhBzIDVpVBdnBgxzWvqre1nLpYqhbFN8zJb1Brlyj1cHzk+Sb9+jckYw4skAx575p1Q=", "iv2": "PBCbe9A3UzbzB5VTyPkolQ==", "verify": "i3IKmbfu3rGIjm6bCl/yKA=="}, {"q": [1, 4, 5], "salt": "YYsSPUwQiRiTVMtdPIDqCw==", "iv": "s9V4UQuWZBewjFTZKbBqkw==", "data": "bnBJW6bWg/GbuHF74Ydx9NGkiW4U7kv9NZ/mtu0YvjN3f7eWGVIskiP5xqE5jjM0oqKQ50c9fDCAXZGAPLWmrgV3v5T+Bz9X/rL6FPLy0otFjM/6atpiU+xfDOetYRzWKy5Sb2w4AJuCQ2aioFjG+9XuUQEx9O4p2mUI+F1jHcUH3egCKRujif6VSND33077fjqIbC2XExy4RGnVRpdjANrKRnvnmQ2R+sFxKoqLrZfZaSD43ddNjJPSc01K7rV9Gxj+HKCvMXxnZb9EWo34dcLAtj1nrix+LG3jwJgvgSmZ3jB7iog23DlFTXQjZATmsRrC3IVwtvMcmZxMZ0ZvvSQ4p3Rjg+sSamR1lvXB9WE53ukonRRVGIIhHzkXPdjCcd5xuLoeXvYTQapuH5DbcdWPym8BjlGhCI9Hqmh3sIc4hl3o4mYk+a7mLFRNy29kAuuxjx6WHuo81t5d43kfXKfPOV+uOOK07oytryPht4j31gi3dWJ871JrrQsDI//eaAoeKtIoTKf79iD+rknwqkukOymhUWMuqPEeXtNS9jg=", "iv2": "BciMAgM11U7Qlu77MX38Ug==", "verify": "fmvh5aXpe1Mpv9nDSLKsXQ=="}, {"q": [2, 3, 4], "salt": "W3XYRxqPfmFUbCTauFQbaA==", "iv": "Gna8W+QB+rhmklhqPxIGRA==", "data": "GzfyjkfFG9uv8QCUdnz/dmqvT/jnWCyeoiW6OfwDQFCBvODbruhIin+/jbOgIkBQ1mq72aiMtzV91gPinUPArEClkcPEepNEyUXShlpUQKJ+N0AE++ZNraN+qU2RLofSrCHqVYgtUNOC4UJnJTMNswgeqhjAH6Jph/J0hRYHjixKlwbUawrmrsSMM/EGN6I/csmCcI6bpaTKgeImYBxa+CC/RSdqEgPv9ZZH5Gw53CFiE/o063LhtBqb9E2ZTjnFa/heXlxi0u3Wfqhq4OOTsxyNrOFgtUjg1yuilZgnrf4bSmC6bLPa9RRv4F98kOc8dIuUPrSnrsN/t+AKxNoubOkO56SEXNEb43zBWT1fx5qbnh/TiGzsOoSLnkkfcPBIW0z84Pvv7dDAssJFMgpQOEnOy+DusOOZ47IxZaQDM0oQB7VQ3wmp00GjY6aJ23DP8Y3dtV12hepxb30ApOf41WdujR7hXps/c1R4n3PCGkjWRQ/drrydARLg533cT6Vk8hQfhEZTUgjnW9lJ32BFLuy6ndy65q9GsEvKmwZmWBM=", "iv2": "3UPyl/XAZ6EB3tdJlvHCCg==", "verify": "HFOYLliicE5l7rD4E2cYFQ=="}, {"q": [2, 3, 5], "salt": "NDAnQ6QO37JT+DopAzHISw==", "iv": "vQ75ZWEWh4UkwqllwjET/Q==", "data": "k3k3hA+XDBGgny9DgHBxRui+M7NTTmgYofl4HuMS2MW8KlKpeT9193vRhSnpH9Nf9sA95UfZ7e46TZC+kvTctpT2ZIbxPsmsOb+NJZTIitOyWOqmhMXYy6v+A3Gzu31e92Q8GOIpiQ8vk7Ca1d8KANQjoab4m10VWqMLCLUzjv402khlAwG++hKTSyeTu63fYOZ4yeeUlPr5H7Iahozsb7HwSDURaQf9osJhMWQpradfJK1uR5blaZp2V9wXhN3hpkPoja+ottIIyT1UVDNKQMWBcWsuM7uk/S0oOY4tXRWWAUZ+BScQVGoy4JO8RQXwVnUtH7fN6YHBnaAHsGQI/D5hW2Iz2EYKEexwAztSLPYRivhId98n86Bxr3JWxx12D2aLzcZvYdNfSWxmr2Wx9+re34hgCnuY5NiqzpId3BEeyQVpWaeFcC9EoGz48rXJCJtt6wSCSg7LNDomjekue5xiO0Oxab6lTkwegxONfEpew4iK8CZd/q1CVYFwmhboe6V1sMYzlIJZ3T4ziHO5yq+QBRZDdpb+ciRD4AhokEQ=", "iv2": "xoSyg8k31dSXCDA2frxKHA==", "verify": "Km7Tsze/P2FC5q2hRhJm0A=="}, {"q": [2, 4, 5], "salt": "CyqRGPZIZ6s5NcsHkhLLpg==", "iv": "bQno0sIfWRwvYIGJzujEuw==", "data": "smn/6/RIrStD4fZgW0om7JhG0MHqP75rAEfgnP/fwhtsfKoYFXUtZ6tMjz5hvXLe2qjkK+AgXyTn5WWjNQLp21B839Sdch/0DcHVcy+6P9rYnhugBComzxdC8e3iv9Yt35fRkICa8PLg3ueL6/OL437ZF56OUvaPK9S+N+snW15KTry9wWsOLVAPFKHM9b1fKZXRZx1eFn7iF36X3e8k3wspVR/OwaVAx8vWjwv1BHGlzbkJBlYNmFg9ocoFR506ffPJjWSADutI0LaEwssMFnXTPo6MPgcNfk9wDwzu4VvkEsbQc2du+rZOYEIssmLHv4lWXkpDsC2GKB2bMHVURf0oKxonGS4R1UdEg+thRcagaV2Tux5SG6NGKmDi0+TspqYzz6Dc8+zISpja4NoUQ3NuuiVjNsc+9NekM0xr7d/qL1YJTfcN1rnTj8W+2WON0yDYykzttW1ACp5Z7TFy2HakqOKBo34+adYo0Ay22BSsJMslpnczCgL4txOv1HZYIJvggHrzSJMZOJHppjTkV9BzIufHqtk2tv4E3zWQbFY=", "iv2": "+iORi1SpA58SOoPlYACUwg==", "verify": "zn0BwqKXhDRazllj7Q9emw=="}, {"q": [3, 4, 5], "salt": "dTOMIXT4FW/nepdCum6qgQ==", "iv": "eW86kjMEqKfVHVGpldceog==", "data": "IZnBZV+EJesa30f6SntX99AFzzflK1v4Zo57o0ScjHTvK+FPrZPhl48O+5zbbIOJpqtkVMGGNHCj9Lzx6Qc+9YUrkIoXJ505hMy92/cHzCGNkRPTBQyBZrH4nunEzqLIlZSV2D/22pIx5yECE9llqs09ua0ENbSxjjvIzXG8mV+6CIkSOWUlTfLVXSLaIioHN5VpwBWMXojLmgMZ4oFBKIQT4v/ucTpS/aoj3qFHmNb/Gi9uzKBWoZBIYQv+eBbMudJDIAAW3ZxMuCh1LZWMGS/uvoohvZ0kKD+wNpRWvvmgsgzRS9vsHuqQ3/68UmUfmJlpQ6weaZaLvUiM2k7B/3oC9hI24ddqNAi4c1Q2chv7NgC3O6YDWprw+J/36uY1xVKzM1adZood/Vqjl7aw8GDYnOEkfLX43hBiFZ/lUzKWUG4Xk8ITFYF5Hu1fglNyghjAFxuqchkknH/yrRgyOoaA1lCU3n0Ncofe/Xi8N2EwhBsTl6aaNrZvY1YIBM5TwlBzrN3fuYiDfg2kh+3eLc/6TiuilNNapqW8fy9WeQg=", "iv2": "5z2ePSAjyENzZaGI+Rb62g==", "verify": "PkjSqUakjV/Pf4FL55hl0A=="}] };
+
+/* ============ 九号疯人院 · 统一验证 ============
+   与课堂违纪互动看板完全同一套 QUIZ / QBANK / 密保题解密，
+   答对后把解密出的 52 个姓名写进同源存档；子页读同一把钥匙直接放行。 */
+var NB_KEY   = 'kb_name_v1';
+var EXPECT   = 52;
+var WEIJI_URL= '/study/9/weiji/';
+var NEWS_URL = '/study/9/news/';
+var PORTAL_URL = '/study/9/';
+var QSEL = [], QLAST = '', QFAILS = 0, UNLOCKED = false, REAL = null;
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+
+/* 读取已有钥匙（记住本机 / 本次会话） */
+function readKey(){
+  try{
+    var o = JSON.parse(localStorage.getItem(NB_KEY) || '{}');
+    if(o && o.names && o.names.length === EXPECT){ REAL = o.names; return true; }
+    var s = JSON.parse(sessionStorage.getItem(NB_KEY) || '{}');
+    if(s && s.names && s.names.length === EXPECT){ REAL = s.names; return true; }
+  }catch(e){}
+  return false;
+}
+function clearKey(){
+  try{ localStorage.removeItem(NB_KEY); sessionStorage.removeItem(NB_KEY); }catch(e){}
+  UNLOCKED = false; REAL = null;
+}
+
+/* 抽题：与违纪看板完全一致的洗牌 + 排序 */
+function pickQuestions(){
+  var pool=[],i,j,t,key,guard=0;
+  do{
+    pool=[]; for(i=0;i<QUIZ.length;i++) pool.push(i);
+    for(i=pool.length-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=pool[i];pool[i]=pool[j];pool[j]=t; }
+    QSEL=pool.slice(0,3).sort(function(a,b){return a-b;});
+    key=QSEL.join(','); guard++;
+  }while(key===QLAST && guard<40 && QBANK.list.length>1);
+  QLAST=key;
+}
+function tryAnswers(ans){
+  var pw = ans.map(function(a,n){
+    return QSEL[n] + ':' + (typeof KB!=='undefined' && KB.canon ? KB.canon(a) : String(a).replace(/\s+/g,''));
+  }).join('|');
+  for(var i=0;i<QBANK.list.length;i++){
+    var e=QBANK.list[i], ok=(e.q.length===QSEL.length);
+    for(var j=0;j<e.q.length&&ok;j++) if(e.q[j]!==QSEL[j]) ok=false;
+    if(!ok) continue;
+    var arr=KB.decryptNames(pw,e);
+    if(arr && arr.length===EXPECT) return arr;
+  }
+  return null;
+}
+
+/* ── 界面：入院登记单 ── */
+function renderForm(err){
+  pickQuestions();
+  var h='<div class="card fade" id="formCard"><span class="glow"></span>'+
+    '<div class="qhead"><span class="ico">🔒</span><h2>入院登记</h2></div>'+
+    '<p class="qdesc">答对随机抽出的 <b>3</b> 道题才能进入。题目每次可能不同；答错会换一批题重来。</p>';
+  QSEL.forEach(function(qi,n){
+    h+='<div class="qitem"><div class="q"><span class="qn">'+(n+1)+'</span>'+esc(QUIZ[qi].q)+'</div>'+
+       '<input class="qin" id="qzIn'+n+'" autocomplete="off" placeholder="你的答案"></div>';
+  });
+  h+='<div class="qerr" id="qzErr">'+(err||'')+'</div>'+
+     '<div class="qbtns"><button class="btn" id="qzGo">登记入院</button>'+
+     '<label class="remember"><input type="checkbox" id="qzRemember"> 记住本机（下次不用再答）</label></div>'+
+     '<div class="status">🔑 钥匙只存在你自己的浏览器里；验证通过后，两个网页共用这一次登记。</div></div>';
+  $('stage').innerHTML=h;
+  var go=$('qzGo'); if(go) go.addEventListener('click',submitQuiz);
+  [0,1,2].forEach(function(n){
+    var el=$('qzIn'+n); if(el) el.addEventListener('keydown',function(e){ if(e.key==='Enter') submitQuiz(); });
+  });
+  var f=$('qzIn0'); if(f) setTimeout(function(){ try{f.focus();}catch(e){} },60);
+}
+function submitQuiz(){
+  var ans=[],n;
+  for(n=0;n<3;n++){ var el=$('qzIn'+n); ans.push(el?String(el.value||'').trim():''); }
+  if(ans.some(function(x){return !x;})){ $('qzErr').textContent='三道题都要填哦'; return; }
+  var eb=$('qzErr'), gb=$('qzGo');
+  if(eb) eb.textContent='验证中…（密钥派生约需一点时间）';
+  if(gb){ gb.disabled=true; gb.textContent='验证中…'; }
+  setTimeout(function(){
+    var arr=null; try{ arr=tryAnswers(ans); }catch(e){ arr=null; }
+    if(!arr){ QFAILS++; renderForm('答案不正确，无法进入。已答错 '+QFAILS+' 次，已换一批题。'); return; }
+    REAL=arr; UNLOCKED=true;
+    var rm=$('qzRemember') && $('qzRemember').checked;
+    if(rm){ try{ localStorage.setItem(NB_KEY,JSON.stringify({names:arr})); }catch(e){} }
+    try{ sessionStorage.setItem(NB_KEY,JSON.stringify({names:arr})); }catch(e){}
+    setBadge();
+    bootLines();
+    renderNav();
+  },60);
+}
+
+/* ── 界面：病房导航 ── */
+function renderNav(){
+  var h='<div class="nav">'+navCard('01','📊','课堂违纪互动看板',
+      '十六周逐日违纪流水、28 个分析视角与 31 个玩法。',WEIJI_URL,'/study/9/weiji/')+
+    navCard('02','📰','大九班快报',
+      '第 1 期 · 南渝中学秋季田径运动会特刊，伍仁组出品。',
+      'https://cxf54188.github.io/study/9/news/','/study/9/news/')+'</div>';
+  h+='<div class="card fade"><span class="glow"></span>'+
+     '<div class="status" style="border:0;padding:0;margin:0">'+
+       '<span>🔓 <b>已登记</b> · 现在点上面的链接过去，那边不会再要求答题。</span>'+
+       '<button class="btn ghost" id="lockBtn">🔒 锁定（清除登记）</button></div></div>';
+  $('stage').innerHTML=h;
+  var lb=$('lockBtn'); if(lb) lb.addEventListener('click',function(){
+    clearKey(); setBadge(); renderForm('已锁定，需要重新登记。');
+  });
+}
+function navCard(num,ico,t,d,url,path){
+  return '<a class="fade" href="'+url+'" data-cards="1">'+
+    '<span class="num">'+num+' / WARD</span><span class="ico">'+ico+'</span>'+
+    '<span class="t">'+t+'</span><span class="d">'+d+'</span>'+
+    '<span class="f"><em>'+path+'</em><i>进入 →</i></span></a>';
+}
+function setBadge(){
+  var b=$('badge'), t=$('badgeTxt');
+  if(!b) return;
+  b.classList.toggle('locked',!UNLOCKED);
+  t.textContent = UNLOCKED ? '已登记' : '未登记';
+}
+
+/* ── 启动行打字 ── */
+function bootLines(){
+  var el=$('boot'); if(!el) return;
+  var lines=['$ load quiz.bank → <span class="ok">OK</span>  (6 题 / 20 组密文)',
+             '$ mount ward.no9 → <span class="ok">OK</span>  (2 个入口)',
+             '$ read access.key → '+(UNLOCKED?'<span class="ok">FOUND</span>':'<b>EMPTY</b> · 请在下方登记')];
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){ el.innerHTML=lines.join('<br>'); return; }
+  var i=0,j=0,out='';
+  (function tick(){
+    if(i>=lines.length){ el.innerHTML=out; return; }
+    var plain=lines[i].replace(/<[^>]+>/g,'');
+    j++;
+    var shown=plain.slice(0,j);
+    var html=lines.slice(0,i).join('<br>');
+    if(i>0) html+='<br>';
+    html+='<b>'+esc(shown)+'</b>';
+    el.innerHTML=html+'<span class="typing"> </span>';
+    if(j>=plain.length){ out+=lines[i]+'<br>'; i++; j=0; setTimeout(tick,110); }
+    else setTimeout(tick,26);
+  })();
+}
+function clockTick(){
+  var e=$('clock'); if(e) e.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});
+}
+
+/* ── 炫酷交互层（纯装饰） ── */
+(function(){
+  'use strict';
+  var D=document,W=window,
+      reduce=!!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var cur=D.getElementById('cursor');
+  if(reduce){ if(cur) cur.style.display='none'; return; }
+  /* 光标光晕 */
+  if(cur) D.addEventListener('mousemove',function(e){
+    cur.style.left=e.clientX+'px'; cur.style.top=e.clientY+'px';
+  },{passive:true});
+  D.addEventListener('mouseover',function(e){
+    if(cur && e.target.closest && e.target.closest('a,.btn')) cur.classList.add('big');
+  });
+  D.addEventListener('mouseout',function(e){
+    if(cur && e.target.closest && e.target.closest('a,.btn')) cur.classList.remove('big');
+  });
+  /* 涟漪（事件委托，动态生成也命中） */
+  D.addEventListener('click',function(e){
+    var t=e.target.closest && e.target.closest('.btn,a');
+    if(!t || !t.classList.contains('btn') && !t.classList.contains('card')) return;
+    var r=t.getBoundingClientRect(), s=D.createElement('i');
+    s.className='ripple';
+    s.style.left=(e.clientX-r.left)+'px'; s.style.top=(e.clientY-r.top)+'px';
+    s.style.width='0px'; s.style.height='0px';
+    t.appendChild(s); setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); },680);
+  });
+  /* 卡片聚光 + 3D 倾斜 */
+  D.addEventListener('mousemove',function(e){
+    var c=e.target.closest && e.target.closest('.card,.nav a');
+    if(!c) return;
+    var r=c.getBoundingClientRect();
+    var x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+    var g=c.querySelector('.glow');
+    if(g){ g.style.left=(e.clientX-r.left)+'px'; g.style.top=(e.clientY-r.top)+'px'; }
+    c.style.transform='perspective(700px) rotateX('+((.5-y)*3)+'deg) rotateY('+((x-.5)*3)+'deg) translateY(-2px)';
+  },{passive:true});
+  D.addEventListener('mouseout',function(e){
+    var c=e.target.closest && e.target.closest('.card,.nav a');
+    if(c && !c.contains(e.relatedTarget)) c.style.transform='';
+  });
+  /* 滚动进度 */
+  var pg=D.getElementById('progress');
+  W.addEventListener('scroll',function(){
+    if(!pg) return;
+    var h=D.documentElement.scrollHeight-W.innerHeight;
+    pg.style.width=(h>0?(W.pageYOffset/h*100):0)+'%';
+  },{passive:true});
+  /* 标题偶发 RGB 色差 */
+  setInterval(function(){
+    var t=D.getElementById('title');
+    if(t){ t.classList.remove('glitch'); void t.offsetWidth; t.classList.add('glitch'); }
+  },6200);
+})();
+
+/* ── 启动 ── */
+UNLOCKED = readKey();
+setBadge();
+clockTick(); setInterval(clockTick,1000);
+bootLines();
+if(UNLOCKED) renderNav(); else renderForm('');
+</script>
+</body>
+</html>
