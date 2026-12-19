@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+  /* ============ 九号疯人院 · 统一入口（强化版） ============
+     与课堂违纪互动看板、大九班快报、原报与影像共用同一把钥匙（kb_name_v1）。
+     news / weiji 目录下所有页面（含子目录）都用同一段检测：未登记 → /study/9/ 答 3 道密保题。
+     ① 锁定时门户写入 kb_ward_locked（localStorage 同源全局），本页立刻被踢回门户；
+        解决 sessionStorage 按标签页克隆后「门户锁了、子页还能看」的问题。
+     ② storage / focus / pageshow 三个时机复检，已打开的页面也会自动跳走，不用手刷。
+     ③ 只在线上 cxf54188.github.io 的 /study/9/news 或 /study/9/weiji/ 生效；
+        本地 file://、其它域名与路径完全不受影响。 */
+  (function(){
+    'use strict';
+    var WARD_PORTAL='/study/9/', WARD_KEY='kb_name_v1',
+        WARD_LOCK='kb_ward_locked', EXPECT=52;
+    try{
+      if(!/^https?:$/.test(location.protocol)) return;
+      if(location.hostname!=='cxf54188.github.io') return;
+      var path=location.pathname;
+      if(path.indexOf('/study/9/news')!==0 && path.indexOf('/study/9/weiji/')!==0) return;
+
+      function check(){
+        var ok=false;
+        try{
+          var o=JSON.parse(localStorage.getItem(WARD_KEY)||'{}');
+          if(o && o.names && o.names.length===EXPECT) ok=true;
+          if(!ok){
+            var t=JSON.parse(sessionStorage.getItem(WARD_KEY)||'{}');
+            if(t && t.names && t.names.length===EXPECT) ok=true;
+          }
+          /* 门户点过「锁定」：同源全局代次存在时一律不放行，
+             即使本标签页 sessionStorage 里还留着克隆的钥匙副本 */
+          if(localStorage.getItem(WARD_LOCK)) ok=false;
+        }catch(e){ ok=false; }
+        if(!ok){ try{ location.replace(WARD_PORTAL); }catch(e){} }
+        return ok;
+      }
+      check();
+      window.addEventListener('storage', function(e){
+        if(!e.key || e.key===WARD_KEY || e.key===WARD_LOCK) check();
+      });
+      window.addEventListener('focus', check);
+      window.addEventListener('pageshow', function(e){ if(e.persisted) check(); });
+      document.addEventListener('visibilitychange', function(){ if(!document.hidden) check(); });
+    }catch(e){ /* 出错就当普通页面打开，不影响阅读 */ }
+  })();
+  </script>
+  <title>原报与影像 · 大九班快报第1期</title>
+  <meta name="description" content="大九班快报完整报纸原图与运动会现场照片">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    /* ===== 图片页专用样式 ===== */
+    .pic-top {
+      max-width: 1180px; margin: 0 auto; padding: 26px 28px 0;
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px; letter-spacing: .1em; color: var(--ink-2);
+    }
+    .pic-back { color: var(--nankai); font-weight: 700; }
+    .pic-back:hover { color: var(--accent); }
+
+    .pic-head { text-align: center; padding: 30px 20px 10px; }
+    .pic-head h1 {
+      margin: 0 0 8px; font-size: clamp(28px, 5vw, 46px);
+      letter-spacing: .2em; color: var(--nankai); font-weight: 900;
+    }
+    .pic-head p { margin: 0; color: var(--ink-3); font-size: 14px; letter-spacing: .1em; }
+
+    .pic-section { max-width: 1180px; margin: 0 auto; padding: 26px 28px 0; }
+    .pic-section__head {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 16px;
+    }
+    .pic-section__no {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 44px; height: 44px; background: var(--nankai); color: #fff;
+      font-size: 20px; font-weight: 800; border-radius: 2px;
+    }
+    .pic-section__title { margin: 0; font-size: 26px; letter-spacing: .16em; font-weight: 800; }
+    .pic-section__rule { flex: 1; height: 2px; background: var(--ink); }
+    .pic-note { font-size: 14px; color: var(--ink-3); text-align: center; margin: 0 0 16px; }
+
+    .paper-frame {
+      border: 1px solid var(--line); background: var(--paper-2);
+      padding: 10px; box-shadow: var(--shadow);
+    }
+    .paper-frame img { width: 100%; height: auto; cursor: zoom-in; display: block; }
+    .paper-frame figcaption {
+      text-align: center; font-size: 13.5px; color: var(--ink-3);
+      padding-top: 10px;
+    }
+
+    .pic-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+    }
+    .pic-grid figure {
+      margin: 0; border: 1px solid var(--line); padding: 6px;
+      background: var(--paper-2); cursor: zoom-in; overflow: hidden;
+    }
+    .pic-grid img {
+      width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+      transition: transform .4s ease;
+    }
+    .pic-grid figure:hover img { transform: scale(1.05); }
+    .pic-grid figcaption {
+      font-size: 13px; color: var(--ink-2); padding: 8px 2px 2px; text-align: center;
+    }
+
+    .pic-foot {
+      max-width: 1180px; margin: 36px auto 0; padding: 26px 28px 40px;
+      text-align: center; border-top: 2px solid var(--nankai);
+      font-size: 15px; color: var(--ink-2); letter-spacing: .08em;
+    }
+
+    /* 大图查看器 */
+    .viewer {
+      position: fixed; inset: 0; z-index: 1000;
+      background: rgba(15, 10, 20, .94);
+      display: flex; align-items: center; justify-content: center;
+      overflow: auto; padding: 56px 20px 20px;
+    }
+    .viewer[hidden] { display: none; }
+    .viewer img {
+      width: auto; height: auto; max-width: 100%; max-height: 100%;
+      object-fit: contain; cursor: zoom-in;
+      box-shadow: 0 8px 40px rgba(0,0,0,.6);
+    }
+    .viewer.zoomed { align-items: flex-start; justify-content: flex-start; }
+    .viewer.zoomed img { max-width: none; max-height: none; cursor: zoom-out; }
+    .viewer__bar {
+      position: fixed; top: 0; left: 0; right: 0;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 20px; background: rgba(0,0,0,.5); color: #fff;
+      font-size: 14px; letter-spacing: .06em;
+    }
+    .viewer__bar button {
+      background: none; border: 1px solid #fff; color: #fff;
+      font: inherit; font-size: 14px; padding: 6px 16px;
+      cursor: pointer; border-radius: 2px;
+    }
+    .viewer__bar button:hover { background: #fff; color: #000; }
+
+    @media (max-width: 900px) { .pic-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .pic-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="pic-top">
+    <a class="pic-back" href="../">← 返回大九班快报</a>
+    <span>伍仁社 · 第 1 期 · 2026/10/18</span>
+  </div>
+
+  <header class="pic-head">
+    <h1>原 报 与 影 像</h1>
+    <p>南渝中学初二（9）班 伍仁组 · 秋季田径运动会特刊</p>
+  </header>
+
+  <main>
+    <!-- ===== 完整报纸原图 ===== -->
+    <section class="pic-section">
+      <div class="pic-section__head">
+        <span class="pic-section__no">壹</span>
+        <h2 class="pic-section__title">完整报纸原图</h2>
+        <span class="pic-section__rule"></span>
+      </div>
+      <p class="pic-note">点击图片可放大查看；放大后再点一次可切换到原始尺寸，拖动滚动条看小字细节。</p>
+
+      <figure class="paper-frame">
+        <img id="paperImg" src="../images/paper.jpg" alt="大九班快报第1期完整报纸原图" data-zoom>
+        <figcaption>▲ 大九班快报 第 1 期 全版（2026/10/18）</figcaption>
+      </figure>
+    </section>
+
+    <!-- ===== 现场照片 ===== -->
+    <section class="pic-section">
+      <div class="pic-section__head" style="margin-top:40px">
+        <span class="pic-section__no">贰</span>
+        <h2 class="pic-section__title">运动会现场照片</h2>
+        <span class="pic-section__rule"></span>
+      </div>
+      <p class="pic-note">点击任意一张照片可放大查看。</p>
+
+      <div class="pic-grid" id="picGrid">
+        <figure><img src="../images/lead.jpg" alt="开幕式舞龙表演" data-zoom><figcaption>开幕式舞龙表演</figcaption></figure>
+        <figure><img src="../images/parade.jpg" alt="入场式各班方阵" data-zoom><figcaption>入场式各班方阵</figcaption></figure>
+        <figure><img src="../images/dance.jpg" alt="开幕式特色舞蹈" data-zoom><figcaption>开幕式特色舞蹈</figcaption></figure>
+        <figure><img src="../images/obstacle.jpg" alt="接力赛场" data-zoom><figcaption>接力赛场</figcaption></figure>
+        <figure><img src="../images/sprint.jpg" alt="跑道冲刺瞬间" data-zoom><figcaption>跑道冲刺瞬间</figcaption></figure>
+        <figure><img src="../images/track1.jpg" alt="男子1000米赛道" data-zoom><figcaption>男子1000米赛道</figcaption></figure>
+        <figure><img src="../images/roster.jpg" alt="运动会赛程手稿" data-zoom><figcaption>运动会赛程手稿</figcaption></figure>
+      </div>
+    </section>
+  </main>
+
+  <div class="pic-foot">
+    <a class="pic-back" href="../">← 返回大九班快报主页</a>
+    <p style="margin:12px 0 0;color:var(--ink-3);font-size:13px">跑道有尽，热爱无疆；并肩逐光，何惧风霜！</p>
+  </div>
+
+  <!-- 大图查看器 -->
+  <div class="viewer" id="viewer" hidden>
+    <div class="viewer__bar">
+      <span id="viewerTip">点击图片切换原始尺寸 · Esc 关闭</span>
+      <button id="viewerClose">关闭 ×</button>
+    </div>
+    <img id="viewerImg" src="" alt="">
+  </div>
+
+  <script>
+    (function () {
+      var viewer = document.getElementById('viewer');
+      var vimg = document.getElementById('viewerImg');
+      var tip = document.getElementById('viewerTip');
+
+      function open(src, alt) {
+        vimg.src = src; vimg.alt = alt || '';
+        viewer.classList.remove('zoomed');
+        viewer.hidden = false;
+        document.body.style.overflow = 'hidden';
+        tip.textContent = '点击图片切换原始尺寸 · Esc 关闭';
+      }
+      function close() {
+        viewer.hidden = true; vimg.src = '';
+        document.body.style.overflow = '';
+      }
+
+      document.addEventListener('click', function (e) {
+        var img = e.target.closest('img[data-zoom]');
+        if (img) { open(img.src, img.alt); return; }
+        if (e.target === vimg) {
+          viewer.classList.toggle('zoomed');
+          tip.textContent = viewer.classList.contains('zoomed')
+            ? '原始尺寸 · 拖动滚动条查看 · 再点一次适应窗口'
+            : '点击图片切换原始尺寸 · Esc 关闭';
+        }
+      });
+      document.getElementById('viewerClose').addEventListener('click', close);
+      viewer.addEventListener('click', function (e) { if (e.target === viewer) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    })();
+  </script>
+</body>
+</html>
