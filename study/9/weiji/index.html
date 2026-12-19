@@ -1611,6 +1611,84 @@ td.hnum:hover,.hcell:hover,.calcell:hover{transform:scale(1.14);position:relativ
   .kpi::before,.hz-card::before,.hz-stat::before,.gatbox::before,.cutbar::before{opacity:.2}
 }
 
+
+/* 宽表撑开 grid 项的经典修复：min-width:auto 会让容器被内容最小宽度顶破，
+   导致联合透视表 / 交叉表在窄屏被裁掉、桌面也出现整页横向溢出 */
+.anazone,.anbox,.playzone,.ana-stagebody,.ana-stage,.jtwrap,.xwrap,.ana-stagebody .card{min-width:0}
+.anazone>*,.anbox>*,.playzone>*{min-width:0}
+.jtwrap,.xwrap,.heatwrap{max-width:100%}
+
+/* ================================================================
+ * 📱 手机 / 平板适配增强（只改外观，不动任何数据与渲染逻辑）
+ * ================================================================ */
+@media(max-width:1024px){
+  /* 兜底：绝不出现整页横向滚动条；clip 不会创建滚动容器，不影响 sticky 目录 */
+  html,body{overflow-x:clip}
+  .wrap{padding:16px 12px 48px}
+  header.hero{padding:20px 18px;border-radius:16px}
+  header.hero h1{font-size:22px}
+  .ana-stagebody .card,.anbox,.xwrap,.jtwrap,.heatwrap,
+  .ana-stage table,.ana-stagebody table{max-width:100%}
+  .xwrap,.jtwrap,.heatwrap,.ana-side{
+    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin}
+  /* 平板也按触控设备对待：输入框 16px 防 iOS 聚焦放大、按钮与目录项加大 */
+  input,select,textarea{font-size:16px}
+  .ana-search input,.gatbox .qzin,.lockbar input,.lockbar select,.xctrl select{font-size:16px}
+  .btn,.chip,.pill,.pbtn,.lb-btn,.cut-mini{padding-top:9px;padding-bottom:9px}
+  .ana-item{min-height:36px;padding:8px 10px}
+  .ana-side{max-height:min(42vh,340px)}
+}
+@media(max-width:640px){
+  .wrap{padding:12px 10px 40px}
+  header.hero{padding:16px 14px}
+  header.hero h1{font-size:19px}
+  header.hero p{font-size:12px}
+  /* 导航改成单行横滑，不再挤成两行 */
+  .tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:6px;margin:14px 0 10px;
+    padding-bottom:5px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs .tab{flex:0 0 auto;white-space:nowrap;scroll-snap-align:start;padding:9px 14px;font-size:13px}
+  /* 触控目标放大到手指友好尺寸 */
+  .btn,.chip,.pill,.pbtn,.lb-btn{padding-top:9px;padding-bottom:9px}
+  .ana-item{min-height:36px;padding:8px 10px;font-size:12.5px}
+  .ana-grp-list{gap:3px}
+  .ana-side{max-height:min(42vh,340px);padding:10px}
+  .ana-stage{padding:11px 10px 14px}
+  .asb-acts .btn{padding:8px 12px;font-size:12px}
+  /* 输入框统一 16px：避免 iOS Safari 聚焦时自动放大整页 */
+  input,select,textarea{font-size:16px}
+  .ana-search input,.gatbox .qzin,.lockbar input,.lockbar select,.xctrl select{font-size:16px}
+  /* 时间轴：读数独占一行，三个按钮平分整行 */
+  .cutbar{padding:10px 11px 9px}
+  .cut-head{gap:7px}
+  .cut-acts{width:100%;gap:6px;margin-top:2px}
+  .cut-mini{flex:1;padding:9px 6px;font-size:12px;text-align:center}
+  .cut-hint{font-size:11.5px}
+  /* 舞台内表格可横滑的常驻提示（仅窄屏） */
+  .ana-stagebody::before{content:"👈 表格与图表可左右滑动查看 👉";display:block;
+    font-size:11px;color:var(--muted);text-align:center;margin:-2px 0 10px;
+    padding:6px;border:1px dashed var(--line);border-radius:8px}
+  /* 主页终端框留白收紧、快捷入口更好点 */
+  .hz-hero{padding:20px 14px 8px}
+  .hz-tags,.hz-stats,.hz-cards{padding-left:14px;padding-right:14px}
+  .hz-cmd{margin-left:14px;margin-right:14px;padding:12px}
+  .hz-foot{padding:12px 14px 16px;font-size:10.5px}
+  .hz-links a{padding:9px 12px;font-size:12px}
+  .hz-cards{gap:10px}
+  .gatbox{padding:18px 16px 16px}
+}
+/* 触屏：滑块把手加大、关闭跟随型动效（避免滚动时抖动 / 耗电） */
+@media (pointer:coarse){
+  .cut-slider::-webkit-slider-thumb{width:26px;height:26px;margin-top:-1px}
+  .cut-slider::-moz-range-thumb{width:24px;height:24px}
+  input,select,textarea{font-size:16px}
+  .ana-item{min-height:36px;padding:8px 10px}
+  .btn,.chip,.pill,.pbtn,.lb-btn,.cut-mini{padding-top:9px;padding-bottom:9px}
+  .fx2-ambient{opacity:.45}
+  .fx2-cursor{display:none!important}
+}
+
 </style>
   <script>
   /* ============ 九号疯人院 · 统一入口（强化版） ============
@@ -8985,8 +9063,9 @@ init();
 (function(){
   'use strict';
   var D = document, W = window;
-  var reduce = false;
+  var reduce = false, COARSE = false;
   try{ reduce = !!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  try{ COARSE = !!(W.matchMedia && W.matchMedia('(pointer:coarse)').matches); }catch(e){}
   var raf = function(cb){
     try{ if(W.requestAnimationFrame) return W.requestAnimationFrame(cb); }catch(e){}
     return W.setTimeout(cb, 16);
@@ -9058,6 +9137,7 @@ init();
            gEl.style.setProperty('--fx-y', gy.toFixed(1) + '%'); }catch(e){}
     };
     D.addEventListener('pointermove', function(ev){
+      if(COARSE) return;   /* 触屏滚动不跑跟随聚光 */
       var el = ev.target && ev.target.closest ? ev.target.closest(GLOW) : null;
       gEl = el;
       if(!el) return;
@@ -9151,8 +9231,9 @@ init();
 (function(){
   'use strict';
   var D=document, W=window, root=D.documentElement;
-  var reduce=false;
+  var reduce=false, COARSE=false;
   try{ reduce=!!(W.matchMedia && W.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){}
+  try{ COARSE=!!(W.matchMedia && W.matchMedia('(pointer:coarse)').matches); }catch(e){}
   if(reduce) return;
 
   var raf=function(cb){
@@ -9173,6 +9254,7 @@ init();
     D.body.appendChild(cur);
   }catch(e){}
   D.addEventListener('pointermove', function(ev){
+    if(COARSE) return;   /* 触屏：不跑光晕与 3D 倾斜，保留 CSS 装饰层 */
     try{
       var ex=ev.clientX||0, ey=ev.clientY||0;
       /* 全站氛围光：视口百分比 */
