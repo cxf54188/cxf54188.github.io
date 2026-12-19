@@ -3,6 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>
+  /* ============ 九号疯人院 · 统一入口 ============
+     与课堂违纪互动看板、大九班快报共用同一把钥匙（kb_name_v1）：
+     未登记时回 /study/9/ 答 3 道密保题，登记后再点链接回来即放行。
+     news 目录下所有页面（index.html / photos.html）用同一段检测；
+     只在线上 cxf54188.github.io/study/9/news/ 生效，本地 file:// 不跳转。 */
+  (function(){
+    'use strict';
+    var WARD_PORTAL = '/study/9/', WARD_KEY = 'kb_name_v1', EXPECT = 52;
+    try{
+      if(!/^https?:$/.test(location.protocol)) return;
+      if(location.hostname !== 'cxf54188.github.io') return;
+      if(location.pathname.indexOf('/study/9/news') !== 0) return;
+      var ok = false, o, t;
+      try{
+        o = JSON.parse(localStorage.getItem(WARD_KEY) || '{}');
+        if(o && o.names && o.names.length === EXPECT) ok = true;
+        if(!ok){
+          t = JSON.parse(sessionStorage.getItem(WARD_KEY) || '{}');
+          if(t && t.names && t.names.length === EXPECT) ok = true;
+        }
+      }catch(e){ ok = false; }
+      if(!ok) location.replace(WARD_PORTAL);
+    }catch(e){ /* 出错就当普通页面打开，不影响阅读 */ }
+  })();
+  </script>
   <title>原报与影像 · 大九班快报第1期</title>
   <meta name="description" content="大九班快报完整报纸原图与运动会现场照片">
   <link rel="stylesheet" href="style.css">
