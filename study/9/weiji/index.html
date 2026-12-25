@@ -995,18 +995,20 @@ table td.hnum.lv4{background:#dc2626 !important;color:#fff !important}
 [data-theme="dark"] table td.hnum.lv3{background:#c2410c !important;color:#fff !important}
 [data-theme="dark"] table td.hnum.lv4{background:#991b1b !important;color:#fff !important}
 
-.caveat-orig{margin-top:9px;padding:8px 11px;border-left:3px solid var(--brand);border-radius:0 7px 7px 0;
-  background:rgba(99,102,241,.10);font-size:11.5px;line-height:1.75;color:var(--ink2);word-break:break-word}
-.caveat-orig span{display:block;font-weight:800;color:var(--brand);font-size:11px;margin-bottom:3px;letter-spacing:.3px}
-/* 记录者原注里第一个「敖JS」指向作者的另一个网页；其余敖JS 保持纯文本 */
+/* 第十五周标题后的记录者原注：一段安静的引用行，不抢数据 */
+.caveat-note{margin:6px 0 12px;padding:8px 11px;border-left:3px solid var(--brand);
+  border-radius:0 7px 7px 0;background:rgba(99,102,241,.08);
+  font-size:12px;line-height:1.75;color:var(--muted)}
+[data-theme="dark"] .caveat-note{background:rgba(99,102,241,.14)}
+/* 维护态开启时，全站出现的「敖JS」都会指向作者的另一个网页 */
 .caveat-link{color:var(--brand);font-weight:800;text-decoration:underline;
   text-decoration-style:dotted;text-underline-offset:3px;cursor:pointer;
   border-radius:3px;padding:0 2px;transition:background .16s ease,color .16s ease}
 .caveat-link:hover{background:rgba(99,102,241,.22);text-decoration-style:solid}
 [data-theme="dark"] .caveat-link{color:#a5b4fc}
 [data-theme="dark"] .caveat-link:hover{background:rgba(165,180,252,.18);color:#c7d2fe}
-
-[data-theme="dark"] .caveat-orig{background:rgba(99,102,241,.14)}
+/* 热力表 / 读数块内保持原有字色，链接只加下划线，不破坏语义配色 */
+td .caveat-link,.hz-stat .caveat-link{color:inherit;text-decoration-color:currentColor}
 .heatkey{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:11.5px;color:var(--muted);margin:2px 0 10px;line-height:1.5}
 .heatkey span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 .heatkey i{display:inline-block;width:10px;height:10px;border-radius:3px;border:1px solid rgba(255,255,255,.18);flex:0 0 10px}
@@ -1687,6 +1689,31 @@ td.hnum:hover,.hcell:hover,.calcell:hover{transform:scale(1.14);position:relativ
   .btn,.chip,.pill,.pbtn,.lb-btn,.cut-mini{padding-top:9px;padding-bottom:9px}
   .fx2-ambient{opacity:.45}
   .fx2-cursor{display:none!important}
+}
+
+
+/* ================================================================
+ * 🕳️ WARD 轻量开关：单击顶栏「● 在线」进入维护态
+ *  · 全程不离开主页终端框，不新增导航 / 卡片 / 覆盖层
+ * ================================================================ */
+.hz-online{cursor:default;user-select:none;-webkit-user-select:none;transition:color .2s,text-shadow .2s}
+.hz-online.ward-on{color:#fbbf24!important;text-shadow:0 0 10px rgba(251,191,36,.75);
+  animation:wardBlink 2.2s ease-in-out infinite}
+@keyframes wardBlink{0%,100%{opacity:1}50%{opacity:.62}}
+.ward-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  margin:0 30px 16px;padding:10px 13px;border:1px solid #3a465c;border-radius:9px;
+  background:rgba(94,234,212,.055);font-family:var(--hz-mono,ui-monospace,Menlo,Consolas,monospace);
+  font-size:11.5px;color:#a7f3d0;animation:wardIn .26s ease-out}
+@keyframes wardIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.ward-strip>b{font-weight:800;letter-spacing:1px;color:#fbbf24;flex:0 0 auto}
+.ward-strip>span{flex:1;min-width:140px;line-height:1.7;color:#9fc4bc;word-break:break-all}
+.ward-strip button{flex:0 0 auto;padding:6px 11px;border:1px solid #3a465c;border-radius:6px;
+  background:#11161f;color:#a7f3d0;font-family:inherit;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.ward-strip button:hover{border-color:#5eead4;color:#eafff7}
+.ward-boot{color:#fbbf24}
+@media(max-width:640px){.ward-strip{margin-left:14px;margin-right:14px;font-size:11px}}
+@media (prefers-reduced-motion: reduce){
+  .hz-online.ward-on{animation:none}.ward-strip{animation:none}
 }
 
 </style>
@@ -2542,8 +2569,8 @@ td.hnum:hover,.hcell:hover,.calcell:hover{transform:scale(1.14);position:relativ
  * 注意：本文件必须在 app.js 之前加载。
  * ================================================================ */
 /* ============ 基础数据（完整周期） ============ */
-const WEEKS_ALL = ['第一周','第二周','第三周','第四周','第五周','第六周','第七周','第八周','第九周','第十周','第十一周','第十二周','第十三周','第十四周','第十五周','第十六周'];
-const SHORT_ALL = ['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12','W13','W14','W15','W16'];
+const WEEKS_ALL = ['第一周','第二周','第三周','第四周','第五周','第六周','第七周','第八周','第九周','第十周','第十一周','第十二周','第十三周','第十四周','第十五周','第十六周','第十七周'];
+const SHORT_ALL = ['W1','W2','W3','W4','W5','W6','W7','W8','W9','W10','W11','W12','W13','W14','W15','W16','W17'];
 const SUBS  = ['语文','数学','英语','物理','政治','历史','生物','地理','信息','音乐','美术','体育','不详'];
 const NS = 13;
 const NW_ALL = WEEKS_ALL.length;
@@ -2553,13 +2580,9 @@ const DOWSH = ['一','二','三','四','五','六','日'];
 /* 52 人固定顺序：必须与 QBANK 解密出的姓名数组顺序一致，
    这样 applyNames() 把 REAL_NAMES[i] 填进 RAW[i] 时才能对上号。 */
 const NAME_ORDER = ["艾XY", "敖JS", "曾YC", "陈BS", "陈CX", "陈XF", "陈YM", "陈ZY", "杜YT", "段PY", "付JY", "葛YT", "郭SR", "韩CX", "何YM", "何ZQ", "黄KC", "黄SQ", "惠CY", "江KY", "蒋HY", "李H", "李KX", "李PL", "梁BL", "刘RX", "刘XY", "刘YX", "罗YX", "牟HR", "穆XH", "秦WM", "邱YL", "任YL", "舒T", "汤HY", "唐K", "田YC", "王W", "王YH", "王ZY", "韦ZX", "杨YR", "张JC", "张JR", "张JY", "张YH", "张ZT", "张ZY", "赵RR", "周YT", "朱RZY"];
-/* 数据局限：某一周原始记录不完整，页面如实标注，不推算、不补齐 */
+/* 数据局限：某一周原始记录不完整。页面只原样展示记录者原注，不推算、不补齐、不另加说明 */
 const DATA_CAVEAT = {
   week: 15,
-  short: '第十五周记录不完整，该周数字为可考记录的下限',
-  text: '第十五周（12.7–12.11）记录不完整：12.7–12.9 由敖JS 值日登记，其本人被记时未记上自己，加上后续补录不及时，'+
-        '导致周一敖JS 的学科归属、以及周三的部分条目丢失。周一「未知」按「不详」入表，周三仅保留数学（敖JS）1 条。'+
-        '本周 16 人次是<b>可考记录的下限</b>，实际可能更多，不宜据此与其余各周直接比较增减。',
   /* 记录者提交数据时的原注，原样保留、不做改写 */
   original: '（注：因敖JS值日时2026.12.7~9都被老师记且都未记上自己，加上我未及时记录，造成周一的敖JS位置和周三的部分记录丢失）'
 };
@@ -2663,7 +2686,19 @@ const EVENTS_ALL = [
   [16,2,'12.16',1,['艾XY']],
   [16,3,'12.17',10,['穆XH']],
   [16,3,'12.17',6,['陈BS']],
-  [16,4,'12.18',7,['汤HY']]
+  [16,4,'12.18',7,['汤HY']],
+  /* 第十七周：12.21 周一 … 12.25 周五（4 个有记录日、8 条流水、24 人次）
+     日期由 12.21 周一顺推：12.22 周二 / 12.24 周四 / 12.25 周五。
+     12.22 数学课「敖JS」确实被记两次，按两条人次入表（非笔误、非去重）。
+     duanPY 按名单统一为「段PY」。 */
+  [17,0,'12.21',10,['汤HY','张JC','牟HR','江KY','梁BL','赵RR']],
+  [17,0,'12.21',6,['杜YT','穆XH','张JC']],
+  [17,1,'12.22',1,['付JY','穆XH','敖JS','敖JS']],
+  [17,1,'12.22',3,['张JC','牟HR','张ZY']],
+  [17,1,'12.22',4,['李PL','罗YX','黄KC']],
+  [17,3,'12.24',0,['汤HY','艾XY']],
+  [17,3,'12.24',1,['付JY']],
+  [17,4,'12.25',4,['杜YT','段PY']]
 ];
 
 /* 由流水生成每人矩阵：行 = NAME_ORDER 的顺序，第一列留空由解密结果填充 */
@@ -2715,7 +2750,7 @@ function rebuildData(v){
   SINGLE = (NW < 2);
   H2EFF  = Math.max(1, NW - HALF);
   RAW    = makeRaw(EVENTS, NW);
-  STORE_KEY = 'classDiscipline_16w_v1' + (CUT ? '_cut' + CUT : '');
+  STORE_KEY = 'classDiscipline_17w_v1' + (CUT ? '_cut' + CUT : '');
 }
 try{ rebuildData(parseInt(localStorage.getItem(CUT_KEY) || '0', 10) || 0); }
 catch(e){ rebuildData(0); }
@@ -2749,7 +2784,7 @@ const QUIZ = [{"q": "我们亲爱的班主任姓啥？（一个汉字回答）"}
 const QBANK = { iter: 100000, list: [{"q": [0, 1, 2], "salt": "0STBKQnG7TjIU2J4lVNihA==", "iv": "IdsJgB6VdOwNixuqcA+VMg==", "data": "9mIz5xMXNdvif/RUzKAgp8wedp66c/FDY3Gse4NpIkZZSDV3TkOluWlReLjLMn8izSgH/5Zw3H+eWYu2GY8UX1P7bGnIdDqPHEnbvDCcpla+BL7jpfwpZkWa0DjoT5xJjlzFLxNdvGFoGtXZMJebcYiTyYLfQ7hSw8u11FedAPJnPFZkr6rFxGYWO+oUaScu6qELeNHwATop8u4nbDfKmCeEFBecIIstu+e2UrF31IvsdYsUKJm08cWOWMl2F6Ie3EMiAXSz+1q0FR/+BPCeaVnbdMoMWL7B1z+mIMxFIUJ07pw5h+epTTcD3a96U+CVUPktFBO7Q2n8XCywOICI6Ql4l1ajyL6aSXNZavmWbnxJnpTqzbIdjqNU0LvgTL2xkFOFXozQZneCeZ+fQw5MvAPpbe0NDsI4ry+gFUNzUgzfaqz/2QF/yb5hPK6gsnXirgGnLegVCZNJmJ/ckWWIDNcCA70srfOhhtNkRWg8fdoac9/LjcJnOaL6d0jEEB594wPxF2qveDxdrkTpVH9AVHyqkUHLkIZuzl8Yd9pXlYE=", "iv2": "Nh49BYL7jfbkSGRctRdXRw==", "verify": "KA+npIGmS2EejD5FQqqwrA=="}, {"q": [0, 1, 3], "salt": "Trs0I2kc1vStOL3d0xUHrQ==", "iv": "oo/PBy7S97F2ZSPUACy2eg==", "data": "f9xaOC4FlDOx5Wtu+yYoJXy2YJ7pUxC8HIt5c9KNGMj4aJ71QfpCGrREE6198hNooXkRFduZQLM3jpCDLaZ+z6XUer97HVUOT8NbxiZzdqQ/0F5Q0cLy+eQNLl2YSfk06FJSXOMbcNXMBH44cf4yRBRlqTr1SaA5pfmoUdMYll5+DRUhrd9dwnFIts9vVFGQw1hHXZ8w/Wa/7fAMQTGz1MCz33YYSfzLDe22r262yyvqhmTepk6tx2nb1eFpYRLHxGp5JvM2FSrkt3xcgmkYFi+b1TtfvfIXDBhX1SHcPJm/tMPEm70vzIIr1X+2BTgYwGTIHsvJunJHP4VVnYJf03Cz0tbOsR4qKv8c3ufrn1++M0taguv4kv4tCTIZ/RrxC9/YX+kVJr+2wm98AB2zlF9ipR+ASX2Iuun5dEn8B/gEsG8tVfdKxZE/SwW8wSWGpMRLoQ49HMKKZPt2nv5yenAtAHOGA1cWz0FEoMI7PuhBXNqksEFZbrOY37wrDgXGKImgF5hB3n972SbWVohWfRYxJLJ/wYEj3U++v4gRKsw=", "iv2": "37hESk+TKM5a5CQqGMpySg==", "verify": "LSwsdnFacxI49PGPuQcflw=="}, {"q": [0, 1, 4], "salt": "MpAJGT6l9y530CmXVR6X8g==", "iv": "+RwcimTwKfSPI+WQw0df6w==", "data": "HqiB6dAnmiAgLP80L6DvoYJ8GnmbfVe7OZWCJCQ6I99rhfCDm42cH5MPm3M+JwgrIXap7kJmd5HV59UeXmlBvKeVysXrzkwxbWwGqAmbRDVQXa2o/kAHWwItysal0Y02LsmwCwhsKoop4T4Bp1fBtderxdVBhFSDem7BSz1d5by6kF+G/LclbeoUKD+h6oyx/r38KiNWFliXMZA5/cjcs4CKjkmXHcB+MvjDL+DsYYquDgUEBwvtfHa62c1dhDV66vIOrbvzO5SOshd2DfdNUOdBjuAC94REKLb/GKRy/KX9wEvjoRK5okNEl7VHuSlCEocCOVQdC3k69jGqBp4nLRMfOLNs/ozGYJmlevaYL5p2qwFaENaZbQr6dfH/3g4Ut+7cLKZcfbTijzScQTkARemtipHpDfpjfY5FYOPCncuINEpqxdmFucFL69v4bziXndHAPs8WIkzfYCdg9H8tYr8J1Zh24oSTyhybpjWjidiY6CP/xmocC9W7VQIzNUqcWlmh2jDD4lpyP/mnvP9TYFuibNxeup/Gj9LCmCRNolw=", "iv2": "VXQHHMaz4mCfMB0X/+pPTQ==", "verify": "88lfKUxwUNKCmwuxkoporQ=="}, {"q": [0, 1, 5], "salt": "EqO5Z8KdJ4KepC6XyWxFfw==", "iv": "0xKRdCbj8QIaKRas4eJs6w==", "data": "n9seZMDy2gZf3bLKSODy8U+FarpqmotOvWEbuxDa35DLiVIT7zDt03oK2dWdIlanulRFAZc4BiNyC8ClN9RMShqBZIVhGjlegp1j/mjnWGW8b2zf5kpm3EJvq/3Mj7gLyV+csWyb/N3cCIKjp9ZVtNOKl98B2LiyjDTaYYiA41w6fxsmkhm02nFNhApK5J33IdO4yp5G+cJY0y/gtyJmQdN6h8/WNVTX9RgecvFAH+PUTBEPHeN9HJUA1oP201PPyDZhoBZt0idb1LdiTC0cToeZgepLRR1E4NZVAR6Q3KLkI3FNXw13BMGMV9lAVbsXY1GZdTVbiOC62pdlOWRfR4EF37TkXkfiMOy5z23YozF/4DNOxf5JUKFEhZeEXvpDr/ObMFb8gelVxdx1XKlRsocIK6mVqAaTKGWQcYGXTAx1rmA89llwczZ4PB+9SpIrTL/M8bLlAsUFfeBlMY9L4RkJ3XXU8vMoFOshPQGqZBX5QEjNhDLT7QNhYle7oWxg0LyW4nj4SjPxPhDETHmKqgN+u0U/zKAqVhcWaXlCP/c=", "iv2": "Oelgan2+JOOEJ7Ogkb5eig==", "verify": "gvDFNZSHBMEGiY5qdcJZmg=="}, {"q": [0, 2, 3], "salt": "h57EM1mqrHE/N3DeGtSKmQ==", "iv": "LQGsVz+/I+mwC9WX0l4UOA==", "data": "Gt3+DFiZuQ3Yr14YQzQpzJO4vcPgPlFlIgqFYLTvyCKl5lGte8J9S0hNm7+LnnRnHmtdM2XNBLLTkGOgGyJLE1w+3fENqFvvfjt5cUobnqOQ4H6B1GTO7uchr9TehbxDJ3tUCY03VA4/LnWuT2ZDc2o2S32M4dthXXw0W4bISTlsCpKQoWdLyG+Uc1pTF4CQQg7WKGpKRiPla/L6P23QgusWg5CfU30/UUN6EKLXQtqlaahkrAWFfgx48Rn6pGYlFDNZgnUhISDZQXRbctRWulJSuthSelNth8qcBTB2EhqsKDq5iuATegk72FAbe0V2A5E0C2qyFm5H5rGBbkNIORGoq6WXWoUDrsPG15bM4oTZjt2Ku7vlWQsEkdirNHDSeXXBGwnx+sH7KsV+sn4lvk/RgYMB9xAECL8l/InrGDuvYrLSvFdQY6R13ZuPS6yq+W6/an0Pz2eBt3pIam4E2Qnw66+Gz7vLWfCPcK/nbMEVV89gnKdMeDNUbOpsufUQsqIZzSgQs//dXzQJWbB/X4j6vlLsyUkyUegbCB9v5Z0=", "iv2": "4m+yYjhS+9n8HhTJGnLRxA==", "verify": "jr39JP8Fs4k8Ub+rseocpA=="}, {"q": [0, 2, 4], "salt": "cCfSwsmo6rveaTx7YjYV0w==", "iv": "aFa+Vu/EKVZFK8ZJuF+S1A==", "data": "FzHz3mX2r55Br+N7gdoXOywicsJOvT0pVScE1HnOx88xtZoaKLoubQ01axEPW5FIaSwEKRJVGOU/w8VJy08xYdqgiRxI5jPL2U3hG4lTYW4+LAetSxCX51etROrwPjQSlH5s7ZvmYxyZyWeE5el8Z/b1bpLaNFsFOMLgcMx6UHJ6KJcHnpTXBmeZsaNi86DtfMRk+Zy7ez2Old4fw03sCB37W+JdgV2y0+O9ZdAIySPFqCkK9H08cL37qyj0DUHm0USND5UtVdmnaxJY/T9EOp5aYCdZC1M76YQiWaFRJntqYP2nAh9lYGWJzRqcK83q5SjF2sxY3PwLffKUYFprrvrj+dOSB4Qsa3njupvZDwAgpuHWYkxFz9zJuUnero6BwFBcMSQ7EF77gtstn/vz2Xr0Ib7Xm4ZGSNLDAQZ1EkJmPbaRq0BhC4yzdk1E0KNLnaAGLZZ9HyDHqQU2Qkvrl/PrFzK8CXPh4+HadpZTzfCVSiFvmteqCFH9uMW7VqY0mFCtQUs/V9ZgtVMDJAp5zRSKIkv1z2xuqgRtYKQlYOA=", "iv2": "PY+fqRJgoynA/GGRi6CjPA==", "verify": "hRt3D1yveuMcXMxuLuPZEg=="}, {"q": [0, 2, 5], "salt": "+UPBOXweTYd9x5nFpYKsiQ==", "iv": "4OeNA1zOYn9ZImpALf5Grw==", "data": "kgVESan50WGypH+iU/O1OW0P47MOJKfxdOHi7l6r2BrUKfAPK2POLO4QO7Cwh9kc+vJ+VRnV3A49vJDXpen5dIxC2Kc11W2tZorb+taf2bOywS1lPp+DJPWjtLOwqV5luEB3snNrClhxzlA2f4QafxpQpt8a0XidF+qPgMxcOU9B1c3/wOA2XoWmjH5I08ocjbkoSMnAZ/d479EiZpy6qSqQ6UQ03l+4w890PwK1cQ4XLU3ETbdZQb0kGdfeaVX/O7MY/337tS4iX7LRxm3DkolqmUKGeHKlkvqU5IP3ZZbwVEUj8ZcrD3kThE2ZOexw7yXYd+Dh8YasysMa9R22Ojb7cbtmGgNPmtcL6Dsa7IbKHUd9bjWN25fYnjBa6DHV/1ViCOg44/+Q1CSFZMJZul8P8/N+8njX2pGv6Gv0jhaXfzx99M1IcEs1J7YNdrasBBX3DPF1Y/smSHMK7bzU+RXzR9VE4it872ZQLW5x2DIOim5LeUqLhi59hom0P2gkr+4Uzv52t6GK6bTI2342bmvH6emmQBOJnYi/2dbH7S0=", "iv2": "Kvcpvc5UPu6uCM34Bgw3yA==", "verify": "AhZGfJ6wQ6zlrxOgDiPpTQ=="}, {"q": [0, 3, 4], "salt": "Kr8wB74dg56E3Sn8QbHd4Q==", "iv": "lF03dUa6hAuj+RKIK5skcw==", "data": "GCsh39i0cU+rXrPz0Eu1kmMm/AiMw3J7Cl9Vu214q4XaMp6B92AIWzZf5wv0duFUsNKo0h4Tpz1uQ8MjJyDI2UTkUCEHbWC6F0M1qUp5kwDnBL5CeDTeFe7LFrOPx93OH55qYDZtuBbdUuN7ZQc48gTPN/iF/auFLBPnThgEIMid21+ZYOiiCrsbV+jKixqj4ZK/fK+Zjy7ovXHcvRKH7T5IZSw+NdddStAQpJ3pBUHhGjFptwE8mgvWXkbdexNyAr0hjDufFc2+ij7afdJ6YL41fiMwcYnY4XoVadzRqIHDIii3IxamAhwu2ON42zRltKWiV3+0/3DgcCSIJqVD6ceit0sCQA/MaqbYHU+UbWIdvFuZQETFe/lG0JAUWCcY4YwF/nO1dz8391ZXE5ytaBG2TclJgtgQonYNoNF4LLANxaCighayKNw2c7OaGihoyGJ17VZCYfCtR+qOlNRRInom2OtFHfunUaqfQkEou5PUeFW9vSKa96K+n5zKbhAt+3r9vwrNWd5lUTV6z9X+KsGM9RLV8rwpjNtwa+nzxBI=", "iv2": "bFyRoJGPRCZLHz5AtkNk9A==", "verify": "CQWU0ITeuipTsnvAo5yqsw=="}, {"q": [0, 3, 5], "salt": "YGnVk9ga/af/M8kGL14sNA==", "iv": "b4ggg2vBdDr6oqRhzlRSTQ==", "data": "PHY9bsdvE6Gam6P5Wn7wnFQpHP5hJURZD+nXqxCErqCxqFAsJViIsrlG715FFjMvX7Rh5eFdXUx2gmXrGtVHVMOcc5H5TfgjyGqkvQVQbTLHXIsviGa3153mn7sPneDjv0+cvXSXZrryul20RlTQzt4UmGPDzfsAJ6jbXPk4KxNpEI9KO+3DyezI1VLSG+n3Whxl6BBnmQgu6IgdzFaRe9yeHx7FuK9Hc5A0p0Cc11t870jpaAsfUP+k0MDGvq9ezmUwhyRwtzXxfiBNMLx8HLp9F/FgdpZlE66FPiC7unnXOzQ6kEb0otwltTHwdmMu3Wp+JBmo6QERbp4kHHpv72G/k7FjxZ6N5nEe0gzIhLjaohz7yVr0gamGTQ8T9vJzKfMbN7I0Djp8J/4ovKxBfRXLUKaDkSt4LWAhMX8B0LKz0QwarenkW3Om8xvXAKvfCzX5BrAQHkinxZEJXIDrmc5nXtZhzhAtTu62DVfdolzsCJx4YDflywl6bCHVHXMRT/YboDIQ4U5mqZHve1hszbi8V7FGN8Cm9ccKdps5fbg=", "iv2": "Eq0H6Q82xUlhX9cMTfukww==", "verify": "Cd29lK+4s498Ew0mI7yoGQ=="}, {"q": [0, 4, 5], "salt": "vo77/sIyAJYjXf2Cbr9L4Q==", "iv": "tFl2VNja5mcPhgqi1j18mQ==", "data": "3JL37lsO2ORaQYgymXuaiV6VHmT2Wt6nZn1V9okewsBuwh6xrpNmDFBCCohm+EIjZOOPIe4/FFfW9h5embovb7+nTLbzv6+H5jJxCZB/QmpM5aWMRfWC2vnsD2oJuABRwITVG2BnI6TltJCO9fdvbiwB0Zehg0RNBzTiCbxLZ3ECx9UQNeXhKFEqYnT5Bgn5kVfMoL8F9Vu5hSJr1UuYvlpX4X9vKKJVcqGEcgIhq74g5QD+h19yRSVWkSRKo+ZA58vDtvYx1NVO/dUqbURM27Dxtx6+sEFwOdmacAzN7ynRP7AhspDT2FV7SdAYa4+UifjEpoSb8cHRC/4r29QEJHdTwIC8AUqtALl7uwLmdclLB2xg2ijjH+a3jwb5I4HZO0FW2ve6QgyxqpYmNnUPP1q9yoHoWTaA1n2Pz3xZ6aGiDSfseeaCXTGNI3nNeWoYjzuOvkYqPdh8owQAzDCKFCdqIjqFYaSDWThPgNnK09o2RCXpuz46Q/IqWtheMjQXln+zH1kXbsc6tb6cThaP8PRPdWJPUvmnQgd2XHpebc8=", "iv2": "y1uj7yWP8HosyLLeL27BBA==", "verify": "sqZu05uwlAWcJt26/kXdgg=="}, {"q": [1, 2, 3], "salt": "9/ePkRXSnmZ/GicdJusCzg==", "iv": "plxJkdsy+S2nfE7GhPRiTA==", "data": "O+CWzfy3jT95fFfxmflvqTxSthn2ZfMZk3QnDxQnxYN968cTvb2QzWF1G45UR4LXpYv6T0OsB3ZaPxMpD5xGCuMGwqb3qeLy5jhAvwfdy5JD+6A6wjsPztgi6H96xQivjqCI9XBk1Q4Fph/2YO+Qdof3IfUk93laCwsHdNaEUZh6prWuHqttPm1bVK+updU3oSXg/kiIxkjNj0Jl3AhCuTQ8En37J8EoE1Cy1eV2flqTAwqYN1iKYVuKBbWpSj6kJ3M8wtqCpV6hVUTZLoqNaL9XxzK2mhA22zKGAf9+CoUUQdAnVlxv7+CQywDfJkeDjiLK6kiBsZD2BEtD1kKswr5JUDsazocnjEMLVJR7vLXw3hRFLDfCJte0J+rbv0reOf+W0LiwU/39TOvhDOQ1Nlw9RuVJ0gDfCqb2B/Lth9Ct4qtuZTN303WsAqxbSnb2U0mWjlTqYuo4E/JYFWWwCPPDWsuf6sjzpNTDKS67TUKZvUgGBknip42IQs3mRhBPAMqig7bVgHkm2Gv38Hj8mJWdTRwU05sqoIrozeYrnDg=", "iv2": "POJtQS8w83oIf91TbELoJg==", "verify": "KC2uJHLhlez4IS9hFtDN3g=="}, {"q": [1, 2, 4], "salt": "zkmm9ltRfR/yvrGL790wDQ==", "iv": "fjiW7M1zhsHFzZ++QXU1oA==", "data": "RRFnxp94VM7CKTv92O/SjRqOkN0Mi5J3xOnkdbLFF6RFEb8t45NQSn6JIxNvu426aphL4e6Zh/rgYUzMyIm/lCMMVnnPaP0eKdA4C4xD7h1MIc2i8NgDUM5VPM1Yv/EpAS7xgZ1SnWUnECyR2cy4U8qRX4mxRPhqteiG3vkKnTbmjyaWQsilyYZaDDnQdgfw2pve44MwAcDyg1GWVknA8wxX3ubL8GeSLve0lc/NO0OejHDziZqgKSuH/XXszMvOEbX44rSoWyvqGbd4LrY3anW81AdVT8WLbVjhdTLT/IrNjl2K1mxM2CQ4m1Zri3GIZpaWmsKjPv9r+IMCAliGV0DzPjyjtMa0ZMCdrZUjIkYHYEPTj+PVXrrrovxRYkl+NqqypLLrxsuCu7UBU6afLLBTYNSYqJV42sVuaFoIuhDRaejgUGHSTIFlPy2kEFFx9GTlDb2+377F7CRMhD8AORhrZ7k1bjZxOp6UUwU+ikuWo8sNzbeKft6tLXFWs2X++LkQpDqgAn2PscouO+aJazGhuzioqnoIpk1SrdLk9Wo=", "iv2": "1QCx+9jEqR8TE0RBi1mWIw==", "verify": "yYa8av2AbWdijNm1yjqXgw=="}, {"q": [1, 2, 5], "salt": "r7D+7MpXgsxlqAbcaraeyA==", "iv": "R5HDFBUHnixJEdKHU75xOA==", "data": "ZSGPPZJPuAi9nW8c756+TVuJhcR7K3BpSwlXh0t6rx8hcad77NK4BMoGB8RHsqzYStT0diwckix7nFwFldkgL5/5b0Ro9C6FjNz8beciktH6TCiiOxwwaqU8x5jwDfF/OZxLwjLElaWJnufEBI6IUVb6L14dUET78pTzHOlCLTTsAy5bzQZ7lRjStI/SP4GbAy9QGqlRuDUT5t1k3AAe+xb7yrJhr7w9WiN4fpluxwaElDO80jHlxQU0Y366luS2vt/FY+c6JrS9cTlMNUS65NK8ySw/GaKlJGqsPFEjWQPnw0COsMwARpz7h29FMA4XxwAZni/DwzZeiALwhfs1Mvd07jKKObEucz2Obo4+E1nNZW1gJ/KfujcgDF+6sjNAz+ZR3fEbQOZJLO3yNWv9xD4rxdF0yI8dw3oQSY+NAOLsWWXeBEsQKTEgaXyVm+Esi1V14GswoanyvUfQnH9PNdxr7/xdROT1NGZNp0e91uj/1QfPKWjD33AD1uMcQPgZtzzbHtiuWGTVEY7oOnW0Fgs4WA1EHFFdy0+KPTGvxd0=", "iv2": "iVicMA78KNPzpnNr/CdzFQ==", "verify": "ziZKKewNmdZ9RToGv2MkDQ=="}, {"q": [1, 3, 4], "salt": "/EDD083oayJbgWarsiHMCQ==", "iv": "RLQHIvhBcUeuv+EeYlyRCA==", "data": "fMtwLyOktfS7XWB4V3CXd+0/z8xIgqEhANSLdoEPRcx4BLS8vPlsk9mDt/hJVnzn/3pl0ncelvnd1AkGi1+Up7+gHuacrrig7aTHWvo8DL1T9dS9yb5xyCOBpOLFQkeJGMITWKZDZAKP/0Hpp234GxR76bv27HVEJbTIJj8DOpVAq5S7ps0qk8sM2hdNmTOH+YfJMIhpQt9vATHQPDe02LioBVryjgrvRRov8Snqm9wSCAR1YXS3OglwXLtsAbcZhK1LZrJSHbPkKbdr4cukQxAIOUdAizKYKrJsUXTT0HieTbIAlgCY2njmv6d963knhkUml48dcEiHoy7jANVjAnJToOpKtUCDmMPwzc2Ww8Ka2EEH4FghwD8ZfoBq7C7FveH9SOvFaGa3rj38vnZ5Xl76BwokGSRrFhxDEXsErpPAHVjgifoeBH11+QyawpqjizvNUFUjLpYmSvbOwZTIH+iVIOGBIoGkcScXJ0zxFGv9j+H0QWFk601kPgAV0saySa56IY+kIWHWDilS6iHdZkYrRTGCewYopB5olnGBjzU=", "iv2": "lgSjx/LnAQdvuMzKB+pgkg==", "verify": "5SlwBbYQ61PIWR6RKjJmnA=="}, {"q": [1, 3, 5], "salt": "yklJW23OEHDfDqhuFEd8bw==", "iv": "atCkjsh4AOQRL7p43+aa6w==", "data": "/SBKWyTCcxy/e7cNueZ7/FBYNPVxybF+JobDW98XXVlMl/ViXJOQPVI6zsv2RMkJNoLVv5pUw2uG3W9UcS/cPl6Zrw0l8zEcYLzQC3xWEW74Q8l0EGFF9+0dVIXT9+HbP0GDCpqRnDZ/i+ETSK4gvGGC1RI5mbePIIRAR6R/Iii+BNxDJXGWpbcsjep3GxYFeSJKWtlvjJIlnUCJBLKwlZgSONoTD6KrZbymgHSshv+qVD2sKNZoLs96zJGguwvq3XM7S9lLJaSp+b2GZtwgFlRHbuASfzESmGCr5WeiB8hL8XaU5iLdmQUZhBTHFdyBhBMWSEIZKI8f+vxVr9dxoqU9PesIWcA3TAxPwyBQzh4KPisiYfQu+XceBikTcagc6VuAqW2r8ThZ2KlMsGZSZRSqtu6OtPR63K27G5shm1pedR7T2BVVTaKlgcocd3TAMU9cM9uOEE1SnDsgbgO35YSqTyz7ZXZaws1O7L/vQhBzIDVpVBdnBgxzWvqre1nLpYqhbFN8zJb1Brlyj1cHzk+Sb9+jckYw4skAx575p1Q=", "iv2": "PBCbe9A3UzbzB5VTyPkolQ==", "verify": "i3IKmbfu3rGIjm6bCl/yKA=="}, {"q": [1, 4, 5], "salt": "YYsSPUwQiRiTVMtdPIDqCw==", "iv": "s9V4UQuWZBewjFTZKbBqkw==", "data": "bnBJW6bWg/GbuHF74Ydx9NGkiW4U7kv9NZ/mtu0YvjN3f7eWGVIskiP5xqE5jjM0oqKQ50c9fDCAXZGAPLWmrgV3v5T+Bz9X/rL6FPLy0otFjM/6atpiU+xfDOetYRzWKy5Sb2w4AJuCQ2aioFjG+9XuUQEx9O4p2mUI+F1jHcUH3egCKRujif6VSND33077fjqIbC2XExy4RGnVRpdjANrKRnvnmQ2R+sFxKoqLrZfZaSD43ddNjJPSc01K7rV9Gxj+HKCvMXxnZb9EWo34dcLAtj1nrix+LG3jwJgvgSmZ3jB7iog23DlFTXQjZATmsRrC3IVwtvMcmZxMZ0ZvvSQ4p3Rjg+sSamR1lvXB9WE53ukonRRVGIIhHzkXPdjCcd5xuLoeXvYTQapuH5DbcdWPym8BjlGhCI9Hqmh3sIc4hl3o4mYk+a7mLFRNy29kAuuxjx6WHuo81t5d43kfXKfPOV+uOOK07oytryPht4j31gi3dWJ871JrrQsDI//eaAoeKtIoTKf79iD+rknwqkukOymhUWMuqPEeXtNS9jg=", "iv2": "BciMAgM11U7Qlu77MX38Ug==", "verify": "fmvh5aXpe1Mpv9nDSLKsXQ=="}, {"q": [2, 3, 4], "salt": "W3XYRxqPfmFUbCTauFQbaA==", "iv": "Gna8W+QB+rhmklhqPxIGRA==", "data": "GzfyjkfFG9uv8QCUdnz/dmqvT/jnWCyeoiW6OfwDQFCBvODbruhIin+/jbOgIkBQ1mq72aiMtzV91gPinUPArEClkcPEepNEyUXShlpUQKJ+N0AE++ZNraN+qU2RLofSrCHqVYgtUNOC4UJnJTMNswgeqhjAH6Jph/J0hRYHjixKlwbUawrmrsSMM/EGN6I/csmCcI6bpaTKgeImYBxa+CC/RSdqEgPv9ZZH5Gw53CFiE/o063LhtBqb9E2ZTjnFa/heXlxi0u3Wfqhq4OOTsxyNrOFgtUjg1yuilZgnrf4bSmC6bLPa9RRv4F98kOc8dIuUPrSnrsN/t+AKxNoubOkO56SEXNEb43zBWT1fx5qbnh/TiGzsOoSLnkkfcPBIW0z84Pvv7dDAssJFMgpQOEnOy+DusOOZ47IxZaQDM0oQB7VQ3wmp00GjY6aJ23DP8Y3dtV12hepxb30ApOf41WdujR7hXps/c1R4n3PCGkjWRQ/drrydARLg533cT6Vk8hQfhEZTUgjnW9lJ32BFLuy6ndy65q9GsEvKmwZmWBM=", "iv2": "3UPyl/XAZ6EB3tdJlvHCCg==", "verify": "HFOYLliicE5l7rD4E2cYFQ=="}, {"q": [2, 3, 5], "salt": "NDAnQ6QO37JT+DopAzHISw==", "iv": "vQ75ZWEWh4UkwqllwjET/Q==", "data": "k3k3hA+XDBGgny9DgHBxRui+M7NTTmgYofl4HuMS2MW8KlKpeT9193vRhSnpH9Nf9sA95UfZ7e46TZC+kvTctpT2ZIbxPsmsOb+NJZTIitOyWOqmhMXYy6v+A3Gzu31e92Q8GOIpiQ8vk7Ca1d8KANQjoab4m10VWqMLCLUzjv402khlAwG++hKTSyeTu63fYOZ4yeeUlPr5H7Iahozsb7HwSDURaQf9osJhMWQpradfJK1uR5blaZp2V9wXhN3hpkPoja+ottIIyT1UVDNKQMWBcWsuM7uk/S0oOY4tXRWWAUZ+BScQVGoy4JO8RQXwVnUtH7fN6YHBnaAHsGQI/D5hW2Iz2EYKEexwAztSLPYRivhId98n86Bxr3JWxx12D2aLzcZvYdNfSWxmr2Wx9+re34hgCnuY5NiqzpId3BEeyQVpWaeFcC9EoGz48rXJCJtt6wSCSg7LNDomjekue5xiO0Oxab6lTkwegxONfEpew4iK8CZd/q1CVYFwmhboe6V1sMYzlIJZ3T4ziHO5yq+QBRZDdpb+ciRD4AhokEQ=", "iv2": "xoSyg8k31dSXCDA2frxKHA==", "verify": "Km7Tsze/P2FC5q2hRhJm0A=="}, {"q": [2, 4, 5], "salt": "CyqRGPZIZ6s5NcsHkhLLpg==", "iv": "bQno0sIfWRwvYIGJzujEuw==", "data": "smn/6/RIrStD4fZgW0om7JhG0MHqP75rAEfgnP/fwhtsfKoYFXUtZ6tMjz5hvXLe2qjkK+AgXyTn5WWjNQLp21B839Sdch/0DcHVcy+6P9rYnhugBComzxdC8e3iv9Yt35fRkICa8PLg3ueL6/OL437ZF56OUvaPK9S+N+snW15KTry9wWsOLVAPFKHM9b1fKZXRZx1eFn7iF36X3e8k3wspVR/OwaVAx8vWjwv1BHGlzbkJBlYNmFg9ocoFR506ffPJjWSADutI0LaEwssMFnXTPo6MPgcNfk9wDwzu4VvkEsbQc2du+rZOYEIssmLHv4lWXkpDsC2GKB2bMHVURf0oKxonGS4R1UdEg+thRcagaV2Tux5SG6NGKmDi0+TspqYzz6Dc8+zISpja4NoUQ3NuuiVjNsc+9NekM0xr7d/qL1YJTfcN1rnTj8W+2WON0yDYykzttW1ACp5Z7TFy2HakqOKBo34+adYo0Ay22BSsJMslpnczCgL4txOv1HZYIJvggHrzSJMZOJHppjTkV9BzIufHqtk2tv4E3zWQbFY=", "iv2": "+iORi1SpA58SOoPlYACUwg==", "verify": "zn0BwqKXhDRazllj7Q9emw=="}, {"q": [3, 4, 5], "salt": "dTOMIXT4FW/nepdCum6qgQ==", "iv": "eW86kjMEqKfVHVGpldceog==", "data": "IZnBZV+EJesa30f6SntX99AFzzflK1v4Zo57o0ScjHTvK+FPrZPhl48O+5zbbIOJpqtkVMGGNHCj9Lzx6Qc+9YUrkIoXJ505hMy92/cHzCGNkRPTBQyBZrH4nunEzqLIlZSV2D/22pIx5yECE9llqs09ua0ENbSxjjvIzXG8mV+6CIkSOWUlTfLVXSLaIioHN5VpwBWMXojLmgMZ4oFBKIQT4v/ucTpS/aoj3qFHmNb/Gi9uzKBWoZBIYQv+eBbMudJDIAAW3ZxMuCh1LZWMGS/uvoohvZ0kKD+wNpRWvvmgsgzRS9vsHuqQ3/68UmUfmJlpQ6weaZaLvUiM2k7B/3oC9hI24ddqNAi4c1Q2chv7NgC3O6YDWprw+J/36uY1xVKzM1adZood/Vqjl7aw8GDYnOEkfLX43hBiFZ/lUzKWUG4Xk8ITFYF5Hu1fglNyghjAFxuqchkknH/yrRgyOoaA1lCU3n0Ncofe/Xi8N2EwhBsTl6aaNrZvY1YIBM5TwlBzrN3fuYiDfg2kh+3eLc/6TiuilNNapqW8fy9WeQg=", "iv2": "5z2ePSAjyENzZaGI+Rb62g==", "verify": "PkjSqUakjV/Pf4FL55hl0A=="}] };
 
 /* 旧版本残留的存档 key，启动后一次性清理 */
-const OLD_STORE_KEYS = ['classDiscipline_14w_v1','classDiscipline_13w_v1','classDiscipline_12w_v1','classDiscipline_10w_v1','classDiscipline_8w_v2','classDiscipline_7w_sub_v1','classDiscipline_7w_v1','classDiscipline_v1','kb_visit_v1'];
+const OLD_STORE_KEYS = ['classDiscipline_16w_v1','classDiscipline_14w_v1','classDiscipline_13w_v1','classDiscipline_12w_v1','classDiscipline_10w_v1','classDiscipline_8w_v2','classDiscipline_7w_sub_v1','classDiscipline_7w_v1','classDiscipline_v1','kb_visit_v1'];
 
 </script>
 <script>
@@ -4595,22 +4630,19 @@ var WKT = xWeeksTxt();
 function hasCaveat(){ return typeof DATA_CAVEAT !== 'undefined' && NW >= DATA_CAVEAT.week; }
 /* 作者另一个网页的地址；记录者原注里的第一个「敖JS」可点开它 */
 var CAVEAT_PLAY_URL = 'https://cxf54188.github.io/play/ajs';
-/* 原注文本保持原样保存，只在渲染时把第一处「敖JS」包成链接（第二个仍是纯文本） */
+/* 原注文本保持原样保存；维护态（WARD）开启时，原注里所有「敖JS」都包成链接，
+   未开启时整段原注没有任何超链接。 */
 function caveatOrigLinked(){
   var t = esc(DATA_CAVEAT.original || '');
-  var name = '敖JS', i = t.indexOf(name);
-  if(i < 0) return t;
+  if(!window.__WARD_ON) return t;
+  var name = '敖JS';
   var a = '<a class="caveat-link" href="'+CAVEAT_PLAY_URL+'" target="_blank" rel="noopener noreferrer" '+
           'title="'+CAVEAT_PLAY_URL+'">'+name+'</a>';
-  return t.slice(0, i) + a + t.slice(i + name.length);
+  return t.split(name).join(a);
 }
-function caveatOrig(){
-  return hasCaveat() && DATA_CAVEAT.original
-    ? '<div class="caveat-orig"><span>📝 记录者原注</span>'+caveatOrigLinked()+'</div>' : '';
-}
+/* 第十五周标题后只放记录者原注那一段，不加任何标题、标签或补写说明 */
 function caveatWarn(){
-  return hasCaveat() ? '<div class="warn" style="margin:6px 0 12px;line-height:1.7"><b>⚠️ '+esc(DATA_CAVEAT.short)+'</b><br>'+
-    DATA_CAVEAT.text + caveatOrig() + '</div>' : '';
+  return hasCaveat() ? '<div class="caveat-note">'+caveatOrigLinked()+'</div>' : '';
 }
 /* 每条「人次」记录的五个维度坐标（EVENTS 里的姓名始终是脱敏明文） */
 function xRecords(){
@@ -8919,7 +8951,7 @@ function cutRestoreSnapshot(sp){
 /* 切到不含第十五周的视图时，把已收起面板里残留的链接解包成纯文本，
    原注文字一字不少，只是不再挂着指向另一个网页的 <a>。再点开时会自动重渲染。 */
 function cutUnlinkCaveat(){
-  if(hasCaveat()) return;
+  if(hasCaveat() || window.__WARD_ON) return;  /* 维护态下链接是刻意开启的，不算残留 */
   try{
     document.querySelectorAll('a.caveat-link').forEach(function(a){
       if(a.parentNode) a.parentNode.replaceChild(document.createTextNode(a.textContent), a);
@@ -9380,5 +9412,212 @@ init();
 })();
 
 </script>
+
+<script>
+/* ================================================================
+ * 🔐 AJS 单向通行 + 🕳️ WARD 轻量隐秘开关（独立装饰/通行层）
+ *  · 不改动任何统计、渲染与答题逻辑；所有 API 都有存在性检查
+ * ================================================================ */
+(function(){
+  'use strict';
+  var D=document, W=window;
+  var AJS_URL='https://cxf54188.github.io/play/ajs/';
+  var TICKET='kb_ajs_ticket', TTL=60000;
+  var esc=function(x){ return String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;'); };
+
+  /* ---------- A. 只有从本看板点「敖JS」才发一次性通行票 ----------
+     同源 localStorage 共享；capture 阶段改 href，不拦默认跳转、不弹窗拦截。
+     票含随机 nonce + 时间戳，60 秒有效，guard 读后立刻销毁（一次性）。 */
+  try{
+    D.addEventListener('click', function(ev){
+      var a=ev.target && ev.target.closest ? ev.target.closest('a.caveat-link') : null;
+      if(!a) return;
+      var n='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+      try{ localStorage.setItem(TICKET, JSON.stringify({n:n,t:Date.now(),from:'weiji'})); }catch(e){}
+      a.href=AJS_URL+'?ward='+n;
+    }, true);
+  }catch(e){}
+
+  /* ---------- B. 轻量隐秘开关：单击顶栏「● 在线」一次即可 ----------
+     无连点、无口令、无全屏覆盖层；所有变化都在主页终端框内部。 */
+  var wardOn=false, wardStrip=null, wardBoot=null;
+  var cutText=function(){
+    try{
+      var r=D.querySelector('#cutSelTop .cut-readout');
+      if(r) return r.textContent.replace(/\s+/g,' ').trim();
+      var h=D.querySelector('#home .cut-readout');
+      if(h) return h.textContent.replace(/\s+/g,' ').trim();
+    }catch(e){}
+    return '全部数据';
+  };
+  function wardSummary(){
+    var ev=0,tot=0,wk=0,sb=0,gp=0,pl=0;
+    try{
+      ev=(typeof EV!=='undefined'&&EV.length)||0;
+      tot=(typeof TOTAL!=='undefined')?TOTAL:0;
+      wk=(typeof NW!=='undefined')?NW:0;
+      sb=(typeof SUBS!=='undefined'&&SUBS.length)||0;
+      gp=(typeof GROUPS!=='undefined'&&GROUPS.length)||0;
+      pl=(typeof S!=='undefined'&&S.length)||0;
+    }catch(e){}
+    return ev+' 条流水 · '+tot+' 人次 · '+wk+' 周 · '+sb+' 科 · '+gp+' 组 · '+pl+' 人　|　'+cutText();
+  }
+  /* 当前视图的逐日流水文本（记录者补录 / 备份用） */
+  function wardFlowText(){
+    try{
+      if(typeof dailyAgg!=='function') return '';
+      var ds=dailyAgg(), out='课堂违纪逐日流水 · '+(typeof WKT!=='undefined'?WKT:'')+' · '+(typeof TOTAL!=='undefined'?TOTAL:0)+' 人次\n';
+      Array.prototype.forEach.call(ds,function(d){
+        var subs=Object.keys(d.subs||{}).map(function(k){
+          return ((typeof SUBS!=='undefined'&&SUBS[k])||k)+' '+d.subs[k]+' 次'; }).join(' · ');
+        var dow=(typeof DOWSH!=='undefined'&&DOWSH[d.dow])?('周'+DOWSH[d.dow]):'';
+        out+=d.date+' '+dow+'　'+subs+'　'+(d.names||[]).join('、')+'\n';
+      });
+      return out;
+    }catch(e){ return ''; }
+  }
+  function wardCopy(btn){
+    var t=wardFlowText();
+    if(!t){ btn.textContent='无流水'; return; }
+    var done=function(){ var o=btn.textContent; btn.textContent='✓ 已复制';
+      setTimeout(function(){ try{btn.textContent=o;}catch(e){} },1400); };
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(t).then(done,function(){ wardFallback(t,done); });
+      }else wardFallback(t,done);
+    }catch(e){ wardFallback(t,done); }
+  }
+  function wardFallback(t,cb){
+    try{
+      var ta=D.createElement('textarea'); ta.value=t;
+      ta.style.cssText='position:fixed;top:-9999px;opacity:0'; D.body.appendChild(ta);
+      ta.select(); var ok=D.execCommand('copy');
+      if(ta.parentNode) ta.parentNode.removeChild(ta);
+      if(ok) cb();
+    }catch(e){}
+  }
+  function wardRender(){
+    if(!wardStrip) return;
+    try{ wardStrip.querySelector('.ward-info').textContent=wardSummary(); }catch(e){}
+  }
+  /* ========== 维护态：全站所有「敖JS」接上链接 ==========
+     · 只处理文本节点，跳过表单 / 脚本 / 已有链接 / 按钮，避免破坏控件与嵌套 a
+     · 动态渲染（展开视角、切时间视图）由 MutationObserver 自动补链
+     · 退出时全部解包回纯文本，任何可见文字一字不变 */
+  var WARD_NAME='敖JS';
+  var WARD_SKIP={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEXTAREA:1,INPUT:1,SELECT:1,
+                 OPTION:1,BUTTON:1,A:1,IFRAME:1};
+  var linking=false, sweepTimer=0, wardMO=null;
+  function wardLinkAll(){
+    if(!W.__WARD_ON || linking) return;
+    linking=true;
+    try{
+      var tw=D.createTreeWalker(D.body, W.NodeFilter ? W.NodeFilter.SHOW_TEXT : 4, null);
+      var hits=[], n;
+      while((n=tw.nextNode())){
+        if((n.nodeValue||'').indexOf(WARD_NAME)<0) continue;
+        var p=n.parentNode; if(!p || WARD_SKIP[p.nodeName]) continue;
+        /* 已在 caveat-link 里的不再包 */
+        var q=p, inside=false;
+        while(q && q!==D.body){
+          if(q.nodeName==='A' && q.classList && q.classList.contains('caveat-link')){ inside=true; break; }
+          q=q.parentNode;
+        }
+        if(!inside) hits.push(n);
+      }
+      Array.prototype.forEach.call(hits,function(node){
+        var frag=D.createDocumentFragment(), parts=node.nodeValue.split(WARD_NAME);
+        for(var i=0;i<parts.length;i++){
+          if(i){
+            var a=D.createElement('a'); a.className='caveat-link';
+            a.href=CAVEAT_PLAY_URL; a.target='_blank';
+            a.rel='noopener noreferrer'; a.title=CAVEAT_PLAY_URL;
+            a.textContent=WARD_NAME; frag.appendChild(a);
+          }
+          if(parts[i]) frag.appendChild(D.createTextNode(parts[i]));
+        }
+        try{ if(node.parentNode) node.parentNode.replaceChild(frag,node); }catch(e){}
+      });
+    }catch(e){} finally{ linking=false; }
+  }
+  function wardUnlinkAll(){
+    try{
+      D.querySelectorAll('a.caveat-link').forEach(function(a){
+        if(a.parentNode) a.parentNode.replaceChild(D.createTextNode(a.textContent),a);
+      });
+    }catch(e){}
+  }
+  /* 40ms 批处理：避免 observer 与自身插入节点互相触发 */
+  function wardSchedule(){
+    if(!W.__WARD_ON || sweepTimer) return;
+    sweepTimer=W.setTimeout(function(){ sweepTimer=0; wardLinkAll(); },40);
+  }
+  function wardWatch(){
+    if(wardMO || !W.MutationObserver) return;
+    try{
+      wardMO=new W.MutationObserver(function(){ wardSchedule(); });
+      wardMO.observe(D.body,{childList:true,subtree:true,characterData:true});
+    }catch(e){}
+  }
+  function wardEnter(){
+    if(wardOn) return; wardOn=true;
+    W.__WARD_ON=true;
+    wardLinkAll();
+    wardWatch();
+    var lamp=D.querySelector('#home .hz-online');
+    try{ if(lamp){ lamp.classList.add('ward-on'); lamp.textContent='● 维护中'; } }catch(e){}
+    /* 启动行追加一行，视觉上确认「通道已开」 */
+    try{
+      var boot=D.querySelector('#home .hz-boot');
+      if(boot && !D.getElementById('wardBootLine')){
+        wardBoot=D.createElement('span'); wardBoot.id='wardBootLine'; wardBoot.className='ward-boot';
+        wardBoot.innerHTML='$ grant ward → <b>OK · 记录者通道</b>'; boot.appendChild(wardBoot);
+      }
+    }catch(e){}
+    /* 窄条插在快捷指令区之前，始终留在框内 */
+    try{
+      var cmd=D.querySelector('#home .hz-cmd');
+      if(cmd && !wardStrip){
+        wardStrip=D.createElement('div'); wardStrip.className='ward-strip';
+        wardStrip.innerHTML='<b>WARD</b><span class="ward-info"></span>'+
+          '<button type="button" data-ward="copy">📋 复制流水</button>'+
+          '<button type="button" data-ward="exit">⤴ 退出</button>';
+        cmd.parentNode.insertBefore(wardStrip,cmd);
+        wardStrip.addEventListener('click',function(ev){
+          var b=ev.target && ev.target.closest ? ev.target.closest('button[data-ward]') : null;
+          if(!b) return;
+          if(b.getAttribute('data-ward')==='copy') wardCopy(b); else wardExit();
+        });
+      }
+    }catch(e){}
+    wardRender();
+  }
+  function wardExit(){
+    if(!wardOn) return; wardOn=false;
+    W.__WARD_ON=false;
+    if(sweepTimer){ W.clearTimeout(sweepTimer); sweepTimer=0; }
+    wardUnlinkAll();
+    try{
+      var lamp=D.querySelector('#home .hz-online');
+      if(lamp){ lamp.classList.remove('ward-on'); lamp.textContent='● 在线'; }
+    }catch(e){}
+    try{ if(wardBoot && wardBoot.parentNode) wardBoot.parentNode.removeChild(wardBoot); wardBoot=null; }catch(e){}
+    try{ if(wardStrip && wardStrip.parentNode) wardStrip.parentNode.removeChild(wardStrip); wardStrip=null; }catch(e){}
+  }
+  try{
+    var lampEl=D.querySelector('#home .hz-online');
+    if(lampEl) lampEl.addEventListener('click',function(){ wardOn?wardExit():wardEnter(); });
+    D.addEventListener('keydown',function(ev){ if(ev.key==='Escape' && wardOn) wardExit(); });
+    /* 时间视图原位切换时刷新摘要，不侵入业务代码 */
+    var ro=D.querySelector('#cutSelTop .cut-readout') || D.querySelector('#home .cut-readout');
+    if(ro && W.MutationObserver){
+      var mo=new W.MutationObserver(function(){ if(wardOn) wardRender(); });
+      mo.observe(ro,{childList:true,subtree:true,characterData:true});
+    }
+  }catch(e){}
+})();
+</script>
+
 </body>
 </html>

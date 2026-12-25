@@ -4,6 +4,58 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <meta name="theme-color" content="#07130e">
+<!-- 🔐 单向通行守卫 · 只能从课堂违纪互动看板进入（内联，无需额外文件） -->
+<script>
+/* ================================================================
+ * 🔐 /play/ajs 单向通行守卫 —— 只能从「课堂违纪互动看板」进入
+ * 用法：把本文件放到 /play/ajs/guard.js 并在该页 head 最前面引用，
+ *       或把整段内容内联进该页 head 的第一个脚本块（内联版已预置）。
+ * 原理：同源 localStorage 里由看板发放一次性票（nonce + 时间戳 + 60 秒有效），
+ *       本脚本读后立刻销毁；无票 / 票过期 / 票不符 / 未登记 → 回九号疯人院。
+ * 注意：前端校验只能挡「直接甩链接」与误入，挡不住刻意查看源码的人。
+ * ================================================================ */
+(function(){
+  'use strict';
+  var TICKET='kb_ajs_ticket', WARD_KEY='kb_name_v1', PORTAL='/study/9/', TTL=60000;
+  try{
+    /* 本地双击 / 非本站预览不拦截，方便自己调试 */
+    if(!/^https?:$/.test(location.protocol)) return;
+    if(location.hostname!=='cxf54188.github.io') return;
+
+    var m=location.search.match(/[?&]ward=([a-z0-9]+)/i);
+    var raw=null;
+    try{ raw=localStorage.getItem(TICKET); localStorage.removeItem(TICKET); }catch(e){}
+    var ok=false;
+    if(m && raw){
+      try{
+        var o=JSON.parse(raw);
+        if(o && o.n===m[1] && o.from==='weiji' && (Date.now()-o.t)<TTL) ok=true;
+      }catch(e){}
+    }
+    /* 还要求在门户答过 3 道密保题（同源钥匙），否则票也不认 */
+    if(ok){
+      var good=false;
+      try{
+        var a=JSON.parse(localStorage.getItem(WARD_KEY)||'{}');
+        if(a && a.names && a.names.length===52) good=true;
+        if(!good){
+          var b=JSON.parse(sessionStorage.getItem(WARD_KEY)||'{}');
+          if(b && b.names && b.names.length===52) good=true;
+        }
+      }catch(e){}
+      ok=good;
+    }
+    if(ok){
+      /* 抹掉地址栏的通行参数，避免留下可分享的痕迹 */
+      try{ history.replaceState(null,'',location.pathname); }catch(e){}
+    }else{
+      location.replace(PORTAL);
+    }
+  }catch(e){
+    try{ location.replace('/study/9/'); }catch(_){}
+  }
+})();
+</script>
 <title>击败敖特舞曼 · 四面围攻</title>
 <style>
   :root{
