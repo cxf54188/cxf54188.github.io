@@ -1,126 +1,147 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>成就墙 · cxf54188</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>成就墙 · ACHIEVEMENTS</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body{
-  background:
-    radial-gradient(1100px 620px at 22% -10%, #10203c 0%, transparent 60%),
-    radial-gradient(900px 500px at 88% 8%, #1c1030 0%, transparent 62%),
-    #05080f;
-  color:#dbe6f5; min-height:100vh;
-  font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-  padding:44px 18px 70px; display:flex; justify-content:center;
-}
-.wrap{max-width:860px;width:100%;}
-.top h1{font-size:34px;font-weight:800;letter-spacing:8px;
-  background:linear-gradient(180deg,#fff,#7dd3fc 60%,#22d3ee);
-  -webkit-background-clip:text;background-clip:text;color:transparent;}
-.top .en{color:#7c8aa5;font-size:11px;letter-spacing:8px;margin:6px 0 0;}
-.bar{margin:24px 0 8px;display:flex;align-items:center;gap:12px;}
-.bar .track{flex:1;height:7px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;}
-.bar .fill{height:100%;background:linear-gradient(90deg,#22d3ee,#a78bfa);transition:width .6s;}
-.bar .num{font-size:12px;color:#fbbf24;letter-spacing:1px;}
-.bar .num span{color:#7c8aa5;}
-.navlinks{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 6px;}
-.back{display:inline-block;color:#7c8aa5;text-decoration:none;font-size:12.5px;
-  border:1px solid rgba(255,255,255,.08);padding:7px 15px;border-radius:10px;transition:.2s}
-.back:hover{color:#22d3ee;border-color:rgba(34,211,238,.5);}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:16px;}
-.item{
-  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);
-  border-radius:16px;padding:15px 16px;display:flex;gap:12px;align-items:flex-start;
-  transition:.2s;
-}
-.item.on{border-color:rgba(251,191,36,.45);background:rgba(251,191,36,.07);}
-.item .icon{
-  width:38px;height:38px;border-radius:11px;flex:0 0 auto;
-  background:rgba(255,255,255,.05);display:flex;align-items:center;justify-content:center;
-  font-size:19px;filter:grayscale(1);opacity:.35;
-}
-.item.on .icon{filter:none;opacity:1;background:rgba(251,191,36,.14);}
-.item .nm{font-size:14px;font-weight:600;color:#5c6b83;}
-.item.on .nm{color:#e8f2ff;}
-.item .ds{font-size:11.5px;color:#4d5a70;margin-top:3px;line-height:1.6;}
-.item.on .ds{color:#9fb0c9;}
-.item .dt{font-size:10px;color:#fbbf24;margin-top:6px;letter-spacing:.5px;}
-.tip{margin-top:26px;color:#4d5a70;font-size:11.5px;line-height:1.9;}
+  :root{
+    --bg:#080b14; --card:rgba(20,26,44,.72); --line:rgba(120,160,220,.18);
+    --txt:#eaf2ff; --sub:#8fa4c4; --cyan:#4de2c0; --gold:#ffcf6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100vh;background:var(--bg);color:var(--txt);
+    font-family:system-ui,-apple-system,"Microsoft YaHei","WenQuanYi Micro Hei",sans-serif;
+    background-image:
+      radial-gradient(900px 500px at 12% -8%,rgba(77,226,192,.13),transparent 60%),
+      radial-gradient(800px 520px at 90% 0%,rgba(255,126,182,.12),transparent 60%),
+      linear-gradient(rgba(120,160,220,.045) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(120,160,220,.045) 1px,transparent 1px);
+    background-size:auto,auto,42px 42px,42px 42px;
+    padding:26px 18px 44px;
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+  .nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px;font-size:12.5px}
+  .nav a{color:var(--sub);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 13px;transition:.2s}
+  .nav a:hover{color:var(--cyan);border-color:var(--cyan);background:rgba(77,226,192,.08)}
+  header{text-align:center;margin-bottom:18px}
+  .kicker{letter-spacing:.42em;color:var(--cyan);font-size:12px;margin-bottom:10px}
+  h1{font-size:clamp(26px,4.6vw,40px);letter-spacing:.06em;font-weight:800}
+  .sub{color:var(--sub);font-size:14px;margin-top:10px}
+  .count{margin:16px auto 6px;max-width:560px;display:flex;align-items:baseline;justify-content:center;gap:10px}
+  .count b{font-size:34px;color:var(--gold);font-variant-numeric:tabular-nums}
+  .count span{color:var(--sub);font-size:15px}
+  .bar{max-width:560px;margin:0 auto 20px;height:6px;border-radius:99px;background:rgba(120,160,220,.14);overflow:hidden}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .7s ease}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  @media(min-width:1000px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(max-width:720px){.grid{grid-template-columns:1fr}}
+  .card{
+    position:relative;overflow:hidden;background:var(--card);border:1px solid var(--line);
+    border-radius:13px;padding:13px 16px;
+    backdrop-filter:blur(10px);transition:transform .22s,border-color .22s,box-shadow .22s;
+  }
+  .card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:rgba(120,160,220,.3)}
+  .card.on:before{background:linear-gradient(var(--cyan),var(--gold))}
+  .card.on{border-color:rgba(77,226,192,.45);box-shadow:0 6px 26px rgba(77,226,192,.09)}
+  .card:hover{transform:translateY(-3px);border-color:var(--cyan)}
+  .card:after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,207,107,.14),transparent 70%);pointer-events:none}
+  .no{font-size:10px;letter-spacing:.2em;color:var(--sub);margin-bottom:7px}
+  .row{display:flex;align-items:center;gap:12px}
+  .ico{font-size:23px;filter:grayscale(1) opacity(.45)}
+  .card.on .ico{filter:none}
+  .name{font-size:16px;font-weight:700}
+  .card:not(.on) .name{color:var(--sub)}
+  .foot{margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11.5px}
+  .stamp{color:var(--cyan)}
+  .lock{color:var(--sub)}
+  .tip{text-align:center;color:var(--sub);font-size:12px;line-height:1.8;margin-top:24px;border-top:1px solid var(--line);padding-top:15px}
+  .warn{display:none;max-width:640px;margin:0 auto 24px;padding:12px 16px;border:1px solid rgba(255,126,182,.4);
+    border-radius:12px;background:rgba(255,126,182,.07);color:#ffc7de;font-size:13px;line-height:1.7;text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <h1>成就墙</h1>
-    <div class="en">ACHIEVEMENTS</div>
-  </div>
+  <nav class="nav">
+    <a href="/">← 站点主页</a>
+    <a href="/study/">📚 学习空间</a>
+    <a href="/play/">🎮 娱乐空间</a>
+    <a href="/play/games/">🕹️ 游戏大厅</a>
+    <a href="/play/games/leaderboard/">📊 排行榜</a>
+  </nav>
 
-  <div class="bar">
-    <div class="track"><div class="fill" id="fill" style="width:0%"></div></div>
-    <div class="num" id="num">0 <span>/ 0</span></div>
-  </div>
+  <header>
+    <div class="kicker">A C H I E V E M E N T S</div>
+    <h1>🏆 成就墙</h1>
+    <p class="sub">所有卡关，都是还没找到那个视角。</p>
+  </header>
 
-  <div class="navlinks">
-    <a class="back" href="/play/index.html">🎮 娱乐空间</a>
-    <a class="back" href="/play/games/index.html">🕹️ 游戏大厅</a>
-    <a class="back" href="/play/games/leaderboard/index.html">📊 排行榜</a>
-    <a class="back" href="/">← 站点主页</a>
-  </div>
+  <div id="warn" class="warn">没读到本地成就记录，进度显示 0。请确认全站页面已引入 <code>/assets/ach.js</code>（在 &lt;/body&gt; 前加一行），然后随便逛几个页面再回来。</div>
+
+  <div class="count"><b id="got">0</b><span>/ <span id="total">37</span> 已达成</span></div>
+  <div class="bar"><i id="fill"></i></div>
 
   <div class="grid" id="grid"></div>
 
-  <p class="tip">成就记录保存在你自己的浏览器本地（localStorage），换设备或清缓存会重置。<br>每个成就只会在第一次达成时弹出提示，不会重复触发。</p>
+  <p class="tip">
+    成就记录保存在你自己的浏览器本地（localStorage），换设备或清缓存会重置。<br>
+    每个成就只会在第一次达成时弹出提示，不会重复触发。
+  </p>
 </div>
 
-<!-- 只引一次 fx.js；特效脚本统一从根级 assets 加载 -->
-<script src="/assets/fx.js"></script>
+<script src="/assets/ach.js"></script>
 <script>
-(function () {
-  var FALLBACK = {
-    first_visit: { name: '初次见面', desc: '第一次来到这里' },
-    night_owl:   { name: '夜猫子',   desc: '凌晨 0–5 点访问' },
-    konami:      { name: '上上下下', desc: '触发 Konami 秘籍' },
-    wanderer:    { name: '漫游者',   desc: '访问过 5 个不同页面' },
-    clicker:     { name: '手速惊人', desc: '单页点击 50 次' },
-    daily:       { name: '今日份',   desc: '查看过每日一词' },
-    gamer:       { name: '爱玩的人', desc: '进过一次游戏大厅' }
-  };
-  var ACH = (window.fxAchList && Object.keys(window.fxAchList).length)
-            ? window.fxAchList : FALLBACK;
-  var ICON = {
-    first_visit: '👋', night_owl: '🦉', konami: '🎮', wanderer: '🧭',
-    clicker: '⚡', daily: '📖', gamer: '🕹️'
-  };
-  function render() {
-    var got = {};
-    try { got = JSON.parse(localStorage.getItem('fx_ach_v1') || '{}'); } catch (e) {}
-    var ids = Object.keys(ACH);
-    var grid = document.getElementById('grid');
-    grid.innerHTML = '';
-    var done = 0;
-    ids.forEach(function (id) {
-      var t = got[id];
-      if (t) done++;
-      var d = t ? new Date(t) : null;
-      var dateStr = d ? (d.getFullYear() + '.' + (d.getMonth() + 1) + '.' + d.getDate()) : '';
-      var el = document.createElement('div');
-      el.className = 'item' + (t ? ' on' : '');
-      el.innerHTML =
-        '<div class="icon">' + (ICON[id] || '★') + '</div>' +
-        '<div><div class="nm">' + ACH[id].name + '</div>' +
-        '<div class="ds">' + ACH[id].desc + '</div>' +
-        (dateStr ? '<div class="dt">' + dateStr + ' 达成</div>' : '') +
-        '</div>';
-      grid.appendChild(el);
-    });
-    document.getElementById('num').innerHTML = done + ' <span>/ ' + ids.length + '</span>';
-    document.getElementById('fill').style.width =
-      (ids.length ? (done / ids.length * 100) : 0) + '%';
-  }
-  render();
-  window.fxAchRefresh = render;
+(function(){
+  'use strict';
+  /* 正常由 /assets/ach.js 提供全量列表；万一没加载，用同款 36 枚兜底 */
+  var LIST = (window.AchData && window.AchData.list) ? window.AchData.list : (function(){
+    var raw = [
+      ['hello','👋','初次见面'],['night','🦉','夜猫子'],['konami','🎮','上上下下'],
+      ['wanderer','🧭','漫游者'],['fastclick','⚡','手速惊人'],['daily','📖','今日份'],
+      ['gamer','🕹️','爱玩的人'],['collector','📊','围观高手'],['wanderer10','🧩','集卡癖'],
+      ['allgames','🏆','全勤玩家']
+    ];
+    ['qq-speed','chainburst','loopburst','gravitypen','bubblesweep','ghostwave','mirror','echostorm','cascade','graze']
+      .forEach(function(g){ raw.push(['g_'+g,'🎲',g.toUpperCase()]); });
+    [
+      ['scholar','📚','学习空间'],['ward9','🏫','九号疯人院'],['news','📰','快报读者'],
+      ['photos','🖼️','原报与影像'],['wiki','📖','维基读者'],['links','🔗','友情链接'],
+      ['ajs','🌀','神秘的游戏'],['achwall','🎖️','照镜子'],['playspace','🎪','娱乐空间'],
+      ['weekend','☀️','周末访客'],['returnee','🔁','回头客'],['regular','🚪','常客'],
+      ['scroller','⬇️','一读到底'],['centurion','💥','百击'],['submitter','🏅','榜上有名'],
+      ['twenty','🗺️','二十页'],['veteran','👑','老玩家']
+    ].forEach(function(x){ raw.push(x); });
+    return raw.map(function(x){ return { id:x[0], icon:x[1], name:x[2] }; });
+  })();
+
+  var U = {};
+  try { var data = localStorage.getItem('ach_v2'); U = data ? (JSON.parse(data).unlocked || {}) : {}; }
+  catch(e){ U = {}; }
+  if (!localStorage.getItem('ach_v2')) document.getElementById('warn').style.display = 'block';
+
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+  function pad(n){ return n < 10 ? '0'+n : ''+n; }
+
+  var got = 0, html = '';
+  LIST.forEach(function(a, i){
+    var t = U[a.id];
+    if (t) got++;
+    var d = t ? new Date(t) : null;
+    var stamp = d ? (d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' 达成') : '';
+    html += '<div class="card'+(t?' on':'')+'">'
+      + '<div class="no">NO.'+pad(i+1)+'</div>'
+      + '<div class="row"><span class="ico">'+esc(a.icon)+'</span><span class="name">'+esc(a.name)+'</span></div>'
+      + '<div class="foot">'
+      + (t ? '<span class="stamp">✅ '+stamp+'</span><span class="lock">已收录</span>'
+           : '<span class="lock">🔒 尚未达成</span>')
+      + '</div></div>';
+  });
+  document.getElementById('grid').innerHTML = html;
+  document.getElementById('got').textContent = got;
+  document.getElementById('total').textContent = LIST.length;
+  document.getElementById('fill').style.width = (got / LIST.length * 100) + '%';
 })();
 </script>
 </body>
