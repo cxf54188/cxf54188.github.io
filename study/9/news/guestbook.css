@@ -1,0 +1,76 @@
+/* ============================================================
+   通用留言板样式（独立版）
+   给没有引 /study/9/news/style.css 的页面用：
+     <link rel="stylesheet" href="/study/9/news/guestbook.css">
+   已经引了报纸样式表的页面不要重复引入。
+   变量用 --gb-* 前缀，不会覆盖页面原有配色。
+============================================================ */
+:root {
+  --gb-paper: #fffdf8;
+  --gb-ink: #1a1a1a;
+  --gb-ink-3: #8a8578;
+  --gb-line: #c9c1b0;
+  --gb-nankai: #6b2f8a;
+  --gb-nankai-dark: #4a1d66;
+  --gb-nankai-soft: #8a4cb0;
+  --gb-accent: #c0392b;
+  --gb-shadow: 0 2px 14px rgba(60, 40, 20, 0.10);
+}
+
+.guestbook {
+  margin-top: 44px; padding-top: 34px;
+  border-top: 2px dashed var(--gb-line);
+  box-sizing: border-box;
+  font-family: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", Georgia, "SimSun", serif;
+  color: var(--gb-ink);
+}
+.guestbook *, .guestbook *::before, .guestbook *::after { box-sizing: border-box; }
+
+.guestbook__form {
+  background: var(--gb-paper);
+  border: 1px solid var(--gb-line);
+  padding: 16px; margin: 18px 0 22px;
+  box-shadow: var(--gb-shadow);
+}
+.guestbook__row { display: flex; gap: 10px; margin-bottom: 10px; }
+.guestbook__name {
+  flex: 0 0 180px; font: inherit; font-size: 15px;
+  padding: 8px 10px; border: 1px solid var(--gb-line);
+  background: #fff; color: var(--gb-ink);
+}
+.guestbook__name:focus { outline: none; border-color: var(--gb-nankai); }
+.guestbook__name[readonly] { background: #f3efe6; color: var(--gb-ink-3); }
+.guestbook__input {
+  width: 100%; font: inherit; font-size: 16px; line-height: 1.7;
+  padding: 10px 12px; border: 1px solid var(--gb-line);
+  background: #fff; color: var(--gb-ink);
+  resize: vertical; min-height: 64px;
+}
+.guestbook__input:focus { outline: none; border-color: var(--gb-nankai); }
+.guestbook__submit {
+  font: inherit; font-size: 15px; font-weight: 700;
+  padding: 8px 22px; border: 1px solid var(--gb-nankai);
+  background: var(--gb-nankai); color: #fff;
+  cursor: pointer; letter-spacing: .05em; transition: background .15s;
+}
+.guestbook__submit:hover { background: var(--gb-nankai-dark); }
+.guestbook__hint { margin: 10px 0 0; font-size: 13.5px; color: var(--gb-ink-3); }
+.guestbook__hint--err { color: var(--gb-accent); }
+.guestbook__hint--ok  { color: #2e7d55; }
+
+.guestbook__list { display: flex; flex-direction: column; gap: 0; }
+.gb-item { border-bottom: 1px dotted var(--gb-line); padding: 14px 0 14px 14px; position: relative; }
+.gb-item::before {
+  content: ""; position: absolute; left: 0; top: 18px; bottom: 18px;
+  width: 3px; background: var(--gb-nankai-soft);
+}
+.gb-item__head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.gb-item__name { font-weight: 700; color: var(--gb-nankai); font-size: 15px; }
+.gb-item__time { font-size: 12px; color: var(--gb-ink-3); }
+.gb-item__text { margin: 0; font-size: 15.5px; line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+.guestbook__empty { text-align: center; color: var(--gb-ink-3); font-size: 15px; padding: 30px 0; }
+
+@media (max-width: 560px) {
+  .guestbook__row { flex-direction: column; gap: 8px; }
+  .guestbook__name { flex: 0 0 auto; width: 100%; }
+}

@@ -1,11 +1,19 @@
 name: Guestbook
 
+# 只对「真正的留言 Issue」自动回复。以下三类全部排除：
+#   · 带 leaderboard 标签、或标题以 Leaderboard: 开头的成绩 Issue
+#   · 标题以「留言板 · 」开头的留言容器 Issue（它们只是容器，不是留言）
+# 否则成绩提交和新建容器都会挂一条「✅ 留言已收到」，和留言混在一起。
 on:
   issues:
     types: [opened]
 
 jobs:
   auto-reply:
+    if: >-
+      ${{ !contains(github.event.issue.labels.*.name, 'leaderboard')
+          && !startsWith(github.event.issue.title, 'Leaderboard:')
+          && !startsWith(github.event.issue.title, '留言板 · ') }}
     runs-on: ubuntu-latest
     steps:
       - name: Auto reply to new issue

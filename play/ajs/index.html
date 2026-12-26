@@ -11,12 +11,79 @@
  * 用法：把本文件放到 /play/ajs/guard.js 并在该页 head 最前面引用，
  *       或把整段内容内联进该页 head 的第一个脚本块（内联版已预置）。
  * 原理：同源 localStorage 里由看板发放一次性票（nonce + 时间戳 + 60 秒有效），
- *       本脚本读后立刻销毁；无票 / 票过期 / 票不符 / 未登记 → 回九号疯人院。
- * 注意：前端校验只能挡「直接甩链接」与误入，挡不住刻意查看源码的人。
+ *       本脚本读后立刻销毁；有票且已登记 → 放行并抹掉 ?ward= 参数。
+ *       无票 / 票过期 / 票不符 / 未登记 → 直接呈现 GitHub Pages 默认 404 外观，
+ *       不跳转、不暴露门户地址、URL 保持原样。
+ * 注意：前端校验只能挡「直接甩链接」与误入，挡不住刻意查看源码的人；
+ *       404 是前端呈现的外观，HTTP 状态码仍为 200。
  * ================================================================ */
+
+/* GitHub Pages 默认 404 页面外观（静态、零依赖、无外部图片） */
+/* GitHub Pages 官方默认 404.html 外观（#f1f1f1 浅灰白底、细体 404、朴素居中排版） */
+var GH404 = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
+  '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+  '<title>Page not found &middot; GitHub Pages</title><style>' +
+  'body{background-color:#f1f1f1;margin:0;color:#777;' +
+  'font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}' +
+  '.container{margin:10px auto;max-width:820px;padding:30px 20px 60px;text-align:center}' +
+  'h1{margin:30px 0;font-size:4em;line-height:1;letter-spacing:-1px;' +
+  'font-weight:400;color:#000}' +
+  'p{font-size:16px;line-height:1.75;margin:18px 0}' +
+  'strong{color:#777;font-weight:700}' +
+  'a{color:#4183c4;text-decoration:none}a:hover{text-decoration:underline}' +
+  'code{font-family:Menlo,Consolas,monospace;font-size:15px;color:#777}' +
+  '#suggestions{margin-top:28px;font-size:15px;color:#999}' +
+  '#suggestions a{color:#777}' +
+  '.mark{margin-top:24px}.mark svg{width:32px;height:32px;fill:#d1d1d1}' +
+  '@media(max-width:520px){h1{font-size:3em}.container{padding:10px 16px 40px}p{font-size:15px}}' +
+  '</style></head><body><div class="container">' +
+  '<h1>404</h1>' +
+  '<p><strong>File not found</strong></p>' +
+  '<p>The site configured at this address does not contain the requested file.</p>' +
+  '<p>If this is your site, make sure that the filename case matches the URL as well as any file permissions.<br>' +
+  'For root URLs (like <code>http://example.com/</code>) you must provide an <code>index.html</code> file.</p>' +
+  '<p><a href="https://help.github.com/pages/">Read the full documentation</a> ' +
+  'for more information about using <strong>GitHub Pages</strong>.</p>' +
+  '<div id="suggestions"><a href="https://githubstatus.com">GitHub Status</a> &mdash; ' +
+  '<a href="https://twitter.com/githubstatus">@githubstatus</a></div>' +
+  '<div class="mark"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></div>' +
+  '</div></body></html>';
+
+/* 等原文档解析结束后整体重写：head 阶段直接 open/write 会与 HTML 解析器抢流，
+   必须放到 DOMContentLoaded（或 load）之后，才能干净地换成 404 文档。 */
+var shown404=false;
+function show404(){
+  if(shown404) return; shown404=true;
+  try{
+    document.open(); document.write(GH404); document.close();
+  }catch(e){
+    /* 极少数环境兜底：仍呈现同样的 404，不跳转 */
+    try{ document.documentElement.innerHTML = GH404.replace(/^[\s\S]*?<body>/,'').replace(/<\/body>[\s\S]*$/,''); }catch(_){}
+  }
+}
+/* 未通过时先遮住后续内容，等解析收尾再换文档，避免游戏画面闪一下 */
+function blockThen404(){
+  /* 先遮住内容；再让 rAF 空转，使游戏脚本的主循环 frame() 一次都不跑，
+     这样后面整体重写文档时不会有旧回调去访问已移除的 DOM 而报错。
+     注意字符串里不写字面的结束标签，避免把本段内联脚本截断。 */
+  try{
+    document.write('<style id="wardHide">html,body{visibility:hidden!important}</style>');
+    document.write('<scr'+'ipt>window.requestAnimationFrame=function(){return 0};'+
+                   'window.cancelAnimationFrame=function(){};<'+'/script>');
+  }catch(e){}
+  /* 等原文档解析收尾再整体重写（head 阶段抢流会写坏文档） */
+  var fire=function(){ show404(); };
+  if(document.readyState==='interactive' || document.readyState==='complete') fire();
+  else{
+    document.addEventListener('DOMContentLoaded',fire,{once:true});
+    window.addEventListener('load',fire,{once:true});
+    setTimeout(fire,1000);
+  }
+}
+
 (function(){
   'use strict';
-  var TICKET='kb_ajs_ticket', WARD_KEY='kb_name_v1', PORTAL='/study/9/', TTL=60000;
+  var TICKET='kb_ajs_ticket', WARD_KEY='kb_name_v1', TTL=60000;
   try{
     /* 本地双击 / 非本站预览不拦截，方便自己调试 */
     if(!/^https?:$/.test(location.protocol)) return;
@@ -49,10 +116,10 @@
       /* 抹掉地址栏的通行参数，避免留下可分享的痕迹 */
       try{ history.replaceState(null,'',location.pathname); }catch(e){}
     }else{
-      location.replace(PORTAL);
+      blockThen404();
     }
   }catch(e){
-    try{ location.replace('/study/9/'); }catch(_){}
+    try{ blockThen404(); }catch(_){}
   }
 })();
 </script>

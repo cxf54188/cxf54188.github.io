@@ -1,81 +1,148 @@
 /* ============================================================
-   大九班快报 · 读者留言板
+   通用留言板 · 多板块隔离版
    ------------------------------------------------------------
-   数据存储：GitHub Issues
-   任何人都能读；发留言需把 GitHub 个人访问令牌（PAT）填在下方
-   GUESTBOOK_TOKEN 处。PAT 只需 "repo" 权限（公开仓库的最小权限），
-   由你自己保管、不要提交到代码里。
+   一个板块 = 一个 GitHub Issue，留言 = 该 Issue 下的评论。
+   页面上每个留言区用 data-guestbook="<板块id>" 指定归属，
+   同一页可以并排放多个留言区，各自独立读取、独立提交。
 
-   首次使用：
-     1. 在仓库中建一个 Issue，标题为 "大九班快报 · 留言板"，内容任意。
-       记下它的编号，填到 GUESTBOOK_ISSUE 里。
-     2. 把你的 PAT 填到 GUESTBOOK_TOKEN（或用下面的提示临时填写）。
-   留言以该 Issue 下的评论形式保存，刷新、换设备、换账号都能看见。
+   自动发现容器：
+     找一个标题为「留言板 · <板块id>」的 open Issue 当容器。
+     建好 Issue 不用改本文件；KNOWN_ISSUES 里可写死编号加速。
+
+   格式约定：只认 【名字】 内容 的评论，其它一律忽略
+     （自动回复、Leaderboard 成绩文本、不带【】前缀的评论）。
+   历史评论不用删。
+
+   身份：复用 /assets/score.js 的 GitHub 登录会话（ScoreBridge）。
+     在游戏里登录过一次，所有留言区都能发；名字 = GitHub 登录名。
+     不弹窗索要 PAT，不把令牌写进仓库。
+
+   引入（页面 </body> 前，顺序不能反）：
+     <script src="/assets/score.js"></script>
+     <script src="/study/9/news/guestbook.js"></script>
 ============================================================ */
 
 (function () {
   'use strict';
 
-  /* ---------- 配置（改成你自己的） ---------- */
-  var REPO_OWNER = 'cxf54188';
-  var REPO_NAME  = 'cxf54188.github.io';
-  var GUESTBOOK_ISSUE = 1;              // 留言板 Issue 的编号
-  var GUESTBOOK_TOKEN = '';             // 你的 GitHub PAT，留空则提示手动填
-  /* ---------------------------------------- */
+  var OWNER = 'cxf54188';
+  var REPO  = 'cxf54188.github.io';
+  var ISSUES_API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/issues';
+  var TITLE_PREFIX = '留言板 · ';
 
-  var NAME_KEY = 'djb_guestbook_name';
-  var listEl, formEl, nameEl, textEl, hintEl;
+  /* 已知编号：写了就省一次列表请求。新建的板块留空即可自动发现 */
+  var KNOWN_ISSUES = { news: 1 };
 
-  function $(s, c) { return (c || document).querySelector(s); }
+  /* 板块显示名，只用于提示文字；新增板块不必在这里登记 */
+  var LABELS = {
+    news:   '大九班快报 · 读者留言',
+    photos: '原报与影像',
+    weiji:  '课堂违纪互动看板',
+    links:  '友情链接',
+    ajs:    '安机刷'
+  };
 
-  /* ---------- 读取：用公开 API，无需登录 ---------- */
-  function fetchComments() {
-    var url = 'https://api.github.com/repos/' + REPO_OWNER + '/' + REPO_NAME +
-              '/issues/' + GUESTBOOK_ISSUE + '/comments?per_page=100';
-    return fetch(url, { headers: { 'Accept': 'application/vnd.github.v3+json' } })
-      .then(function (r) {
-        if (!r.ok) throw new Error('读取失败（' + r.status + '）');
-        return r.json();
-      })
-      .then(function (list) {
-        return list.map(function (c) {
-          var body = c.body || '';
-          var m = body.match(/^【([^】]{1,20})】\s*([\s\S]*)$/);
-          return {
-            name: m ? m[1] : '匿名',
-            text: m ? m[2] : body,
-            time: c.created_at
-          };
-        });
-      });
+  var MSG_RE = /^【([^】]{1,20})】\s*([\s\S]*)$/;
+  var CACHE_KEY = 'gb_issue_map_v1';
+  var CACHE_MS = 10 * 60 * 1000;
+
+  var insts = [];          // 页面上所有留言区实例
+  var issueMap = {};       // 板块id -> Issue 编号
+  var loginQueue = null;   // 多实例共享一次登录
+
+  /* ---------- score.js 会话 ---------- */
+  function bridge() { return window.ScoreBridge || null; }
+  function session() {
+    var b = bridge();
+    if (!b || !b.getSession) return null;
+    try { return b.getSession(); } catch (e) { return null; }
+  }
+  function player() {
+    var b = bridge();
+    if (!b || !b.getPlayer) return '';
+    try { return b.getPlayer() || ''; } catch (e) { return ''; }
   }
 
-  /* ---------- 写入：需要 PAT ---------- */
-  function postComment(name, text, token) {
-    var url = 'https://api.github.com/repos/' + REPO_OWNER + '/' + REPO_NAME +
-              '/issues/' + GUESTBOOK_ISSUE + '/comments';
-    return fetch(url, {
+  /* 多个留言区同时点提交时，只弹一次登录面板 */
+  function ensureLogin(cb) {
+    var s = session();
+    if (s) { cb(s); return; }
+    if (loginQueue) { loginQueue.push(cb); return; }
+    var b = bridge();
+    if (!b || !b.login) { cb(null); return; }
+    loginQueue = [cb];
+    b.login(function () {
+      var q = loginQueue;
+      loginQueue = null;
+      var s2 = session();
+      q.forEach(function (f) { f(s2); });
+    });
+  }
+
+  /* ---------- 自动发现容器 Issue ---------- */
+  function discover() {
+    var cached = null;
+    try { cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null'); } catch (e) {}
+    if (cached && Date.now() - cached.t < CACHE_MS) return Promise.resolve(cached.m);
+
+    return fetch(ISSUES_API + '?state=open&per_page=100&sort=created&direction=desc', {
+      headers: { 'Accept': 'application/vnd.github+json' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('列表读取失败 ' + r.status);
+      return r.json();
+    }).then(function (arr) {
+      var m = {};
+      (arr || []).forEach(function (it) {
+        if (it.pull_request) return;
+        var t = it.title || '';
+        if (t.indexOf(TITLE_PREFIX) !== 0) return;
+        var id = t.slice(TITLE_PREFIX.length).trim();
+        if (id && m[id] == null) m[id] = it.number;
+      });
+      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), m: m })); } catch (e) {}
+      return m;
+    });
+  }
+
+  /* ---------- 单实例：读取 ---------- */
+  function commentsUrl(num) { return ISSUES_API + '/' + num + '/comments'; }
+
+  function fetchComments(num) {
+    return fetch(commentsUrl(num) + '?per_page=100', {
+      headers: { 'Accept': 'application/vnd.github+json' }
+    }).then(function (r) {
+      if (!r.ok) throw new Error('读取失败（' + r.status + '）');
+      return r.json();
+    }).then(function (list) {
+      return (list || []).map(function (c) {
+        var m = (c.body || '').match(MSG_RE);
+        if (!m) return null;
+        var text = (m[2] || '').trim();
+        if (text.length < 2 || text.length > 300) return null;
+        return { name: m[1], text: text, time: c.created_at };
+      }).filter(Boolean);
+    });
+  }
+
+  function postComment(num, name, text, token) {
+    return fetch(commentsUrl(num), {
       method: 'POST',
       headers: {
-        'Accept': 'application/vnd.github.v3+json',
+        'Accept': 'application/vnd.github+json',
         'Content-Type': 'application/json',
         'Authorization': 'Bearer ' + token
       },
       body: JSON.stringify({ body: '【' + name + '】 ' + text })
     }).then(function (r) {
-      if (r.status === 401 || r.status === 403) throw new Error('令牌无效或无权限');
-      if (r.status === 404) throw new Error('仓库或留言板 Issue 不存在');
+      if (r.status === 401) throw new Error('登录已失效，请重新登录');
+      if (r.status === 403) throw new Error('令牌权限不足');
+      if (r.status === 404) throw new Error('留言板 Issue 不存在');
       if (!r.ok) throw new Error('发送失败（' + r.status + '）');
       return r.json();
     });
   }
 
-  /* ---------- 内容过滤 ---------- */
-  function isClean(text) {
-    return text.length >= 2 && text.length <= 300;
-  }
-
-  /* ---------- 时间格式化 ---------- */
+  /* ---------- 单实例：渲染 ---------- */
   function formatTime(iso) {
     var d = new Date(iso);
     if (isNaN(d)) return '';
@@ -84,17 +151,10 @@
            ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
 
-  /* ---------- 渲染 ---------- */
-  function escapeHtml(s) {
-    return s.replace(/[&<>"']/g, function (ch) {
-      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
-    });
-  }
-
-  function render(comments) {
-    listEl.innerHTML = '';
+  function render(inst, comments) {
+    inst.list.innerHTML = '';
     if (!comments.length) {
-      listEl.innerHTML = '<p class="guestbook__empty">还没有留言，来做第一个吧！</p>';
+      inst.list.innerHTML = '<p class="guestbook__empty">还没有留言，来做第一个吧！</p>';
       return;
     }
     comments.slice().reverse().forEach(function (c) {
@@ -108,66 +168,125 @@
         '<p class="gb-item__text"></p>';
       div.querySelector('.gb-item__name').textContent = c.name;
       div.querySelector('.gb-item__text').textContent = c.text;
-      listEl.appendChild(div);
+      inst.list.appendChild(div);
     });
   }
 
-  function showHint(msg, type) {
-    hintEl.textContent = msg || '';
-    hintEl.className = 'guestbook__hint' + (type ? ' guestbook__hint--' + type : '');
+  function hint(inst, msg, type) {
+    if (!inst.hint) return;
+    inst.hint.textContent = msg || '';
+    inst.hint.className = 'guestbook__hint' + (type ? ' guestbook__hint--' + type : '');
   }
 
-  /* ---------- 初始化 ---------- */
-  function init() {
-    listEl = $('#gbList');
-    formEl = $('#gbForm');
-    nameEl = $('#gbName');
-    textEl = $('#gbText');
-    hintEl = $('#gbHint');
-    if (!listEl) return;
+  function syncName(inst) {
+    var p = player();
+    if (p) {
+      inst.name.value = p;
+      inst.name.readOnly = true;
+      inst.name.title = '与 GitHub 登录名一致';
+      hint(inst, '已登录 @' + p, 'ok');
+    } else {
+      inst.name.value = '';
+      inst.name.readOnly = false;
+      inst.name.placeholder = '请先登录 GitHub';
+      hint(inst, '与游戏排行榜共用一次 GitHub 登录', '');
+    }
+  }
 
-    var saved = '';
-    try { saved = sessionStorage.getItem(NAME_KEY) || ''; } catch (e) {}
-    nameEl.value = saved;
-
-    /* 读取留言 */
-    fetchComments()
-      .then(render)
-      .catch(function () {
-        listEl.innerHTML = '<p class="guestbook__empty">留言暂时加载不出来，刷新试试。</p>';
+  /* ---------- 单实例：提交 ---------- */
+  function send(inst, name, text) {
+    var s = session();
+    if (!s) {
+      inst.pending = { name: name, text: text };
+      hint(inst, '正在打开 GitHub 登录…', 'ok');
+      ensureLogin(function () {
+        var p2 = player();
+        inst.pending = null;
+        syncName(inst);
+        if (!p2) { hint(inst, '登录未完成，请重试', 'err'); return; }
+        send(inst, p2, text);
       });
+      return;
+    }
+    hint(inst, '张贴中……', 'ok');
+    postComment(inst.num, name.slice(0, 20), text, s.token)
+      .then(function () {
+        inst.text.value = '';
+        hint(inst, '张贴成功！', 'ok');
+        return fetchComments(inst.num);
+      })
+      .then(function (list) { render(inst, list); })
+      .catch(function (err) { hint(inst, err.message || '发送失败', 'err'); });
+  }
 
-    /* 提交留言 */
-    formEl.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var name = nameEl.value.trim() || '九班同学';
-      var text = textEl.value.trim();
-      if (!isClean(text)) { showHint('内容太短啦，至少写 2 个字。', 'err'); return; }
-      if (text.length > 300) { showHint('最多 300 字哦。', 'err'); return; }
+  /* ---------- 收集页面上的留言区 ---------- */
+  function collect() {
+    var boxes = document.querySelectorAll('[data-guestbook]');
+    if (!boxes.length) {
+      /* 向后兼容：没有 data 属性时，把旧版单实例当作 news */
+      var old = document.querySelector('.guestbook') || document.getElementById('gbList');
+      if (old) old.setAttribute('data-guestbook', 'news');
+      boxes = document.querySelectorAll('[data-guestbook]');
+    }
+    Array.prototype.forEach.call(boxes, function (box) {
+      var form = box.querySelector('.guestbook__form') || document.getElementById('gbForm');
+      var list = box.querySelector('.guestbook__list') || document.getElementById('gbList');
+      if (!form || !list) return;
+      var inst = {
+        id:   box.getAttribute('data-guestbook') || 'news',
+        box:  box,
+        form: form,
+        list: list,
+        name: form.querySelector('.guestbook__name') || document.getElementById('gbName'),
+        text: form.querySelector('.guestbook__input') || document.getElementById('gbText'),
+        hint: form.querySelector('.guestbook__hint') || document.getElementById('gbHint'),
+        num:  0,
+        pending: null
+      };
+      if (!inst.name || !inst.text) return;
+      insts.push(inst);
+      syncName(inst);
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!inst.num) { hint(inst, '留言板容器未就绪，请刷新页面', 'err'); return; }
+        var text = inst.text.value.trim();
+        if (text.length < 2) { hint(inst, '内容太短啦，至少写 2 个字。', 'err'); return; }
+        if (text.length > 300) { hint(inst, '最多 300 字哦。', 'err'); return; }
+        var s = session();
+        send(inst, (s && s.login) || player() || inst.name.value.trim(), text);
+      });
+    });
+  }
 
-      var token = GUESTBOOK_TOKEN;
-      if (!token) {
-        token = window.prompt('首次发留言需要 GitHub 令牌（PAT）。\n请到 https://github.com/settings/tokens 生成一个，只需勾选 repo 权限：', '');
-        if (!token) { showHint('没有令牌无法发布，但你可以继续浏览别人的留言。', 'err'); return; }
-        token = token.trim();
-      }
+  /* ---------- 启动 ---------- */
+  function start() {
+    collect();
+    if (!insts.length) return;
 
-      showHint('张贴中……', 'ok');
-      postComment(name.slice(0, 20), text, token)
-        .then(function () {
-          textEl.value = '';
-          try { sessionStorage.setItem(NAME_KEY, name); } catch (e) {}
-          showHint('张贴成功！', 'ok');
-          return fetchComments();
-        })
-        .then(render)
-        .catch(function (err) { showHint(err.message || '发送失败', 'err'); });
+    discover().catch(function () { return {}; }).then(function (found) {
+      issueMap = Object.assign({}, found || {}, KNOWN_ISSUES || {});
+      insts.forEach(function (inst) {
+        var num = Number(issueMap[inst.id]) || 0;
+        inst.num = num;
+        if (!num) {
+          inst.list.innerHTML = '<p class="guestbook__empty">'
+            + '留言板还没建好：请在仓库新建一个标题为「'
+            + TITLE_PREFIX + inst.id + '」的 Issue。</p>';
+          hint(inst, '缺少容器 Issue', 'err');
+          return;
+        }
+        fetchComments(num)
+          .then(function (list) { render(inst, list); })
+          .catch(function () {
+            inst.list.innerHTML = '<p class="guestbook__empty">留言暂时加载不出来，刷新试试。</p>';
+          });
+      });
     });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', start);
   } else {
-    init();
+    start();
   }
 })();
