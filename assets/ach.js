@@ -110,15 +110,10 @@
     ACH.push({ id:'g_'+g, icon:'🎲', name:g.toUpperCase(), desc:'进过 '+g+' 的游戏页',
       test:(function(x){ return function(){ return been('/play/games/'+x); }; })(g) });
   });
-  /* 新增 16 枚 */
+  /* 新增 11 枚（不含门禁受限页面） */
   ACH.push(
     { id:'scholar',   icon:'📚', name:'学习空间',   desc:'进过学习空间',         test:function(){ return been('/study'); } },
-    { id:'ward9',     icon:'🏫', name:'九号疯人院', desc:'进过九号疯人院',       test:function(){ return been('/study/9'); } },
-    { id:'news',      icon:'📰', name:'快报读者',   desc:'进过大九班快报',       test:function(){ return been('/study/9/news'); } },
-    { id:'photos',    icon:'🖼️', name:'原报与影像', desc:'进过原报与影像',       test:function(){ return been('/study/9/news/photos'); } },
-    { id:'wiki',      icon:'📖', name:'维基读者',   desc:'进过维基',             test:function(){ return been('/study/9/weiji'); } },
     { id:'links',     icon:'🔗', name:'友情链接',   desc:'进过友情链接',         test:function(){ return been('/study/links'); } },
-    { id:'ajs',       icon:'🌀', name:'安机刷',     desc:'进过安机刷',           test:function(){ return been('/play/ajs'); } },
     { id:'achwall',   icon:'🎖️', name:'照镜子',     desc:'进过成就墙',           test:function(){ return been('/play/achievements'); } },
     { id:'playspace', icon:'🎪', name:'娱乐空间',   desc:'进过娱乐空间',         test:function(){ return been('/play'); } },
     { id:'weekend',   icon:'☀️', name:'周末访客',   desc:'周末来过',             test:function(){ return !!S.weekend; } },
@@ -127,14 +122,15 @@
     { id:'scroller',  icon:'⬇️', name:'一读到底',   desc:'把页面滚到底',         test:function(){ return !!S.scroll; } },
     { id:'centurion', icon:'💥', name:'百击',       desc:'单页点击 100 次',      test:function(){ return (S.clickMax||0) >= 100; } },
     { id:'submitter', icon:'🏅', name:'榜上有名',   desc:'提交过成绩',           test:function(){ return !!S.submit; } },
-    { id:'twenty',    icon:'🗺️', name:'二十页',     desc:'访问过 20 个不同页面', test:function(){ return pageCount() >= 20; } }
+    { id:'fifteen',   icon:'🗺️', name:'十五页',     desc:'访问过 15 个不同页面', test:function(){ return pageCount() >= 15; } }
   );
-  /* 第 36 枚：集齐其它 20 枚 */
+  /* 第 32 枚：集齐其它 20 枚 */
   ACH.push({ id:'veteran', icon:'👑', name:'老玩家', desc:'已达成 20 枚成就',
     test:function(){ return Object.keys(S.unlocked||{}).length >= 20; } });
 
   /* 兼容旧版记录：只合并本表内存在的 id */
   var IDS = {}; ACH.forEach(function (a) { IDS[a.id] = 1; });
+  Object.keys(S.unlocked || {}).forEach(function (k) { if (!IDS[k]) delete S.unlocked[k]; });
   LEGACY.forEach(function (k) {
     try {
       var v = JSON.parse(localStorage.getItem(k) || 'null');

@@ -80,7 +80,7 @@
 
   <div id="warn" class="warn">没读到本地成就记录，进度显示 0。请确认全站页面已引入 <code>/assets/ach.js</code>（在 &lt;/body&gt; 前加一行），然后随便逛几个页面再回来。</div>
 
-  <div class="count"><b id="got">0</b><span>/ <span id="total">37</span> 已达成</span></div>
+  <div class="count"><b id="got">0</b><span>/ <span id="total">32</span> 已达成</span></div>
   <div class="bar"><i id="fill"></i></div>
 
   <div class="grid" id="grid"></div>
@@ -95,7 +95,7 @@
 <script>
 (function(){
   'use strict';
-  /* 正常由 /assets/ach.js 提供全量列表；万一没加载，用同款 36 枚兜底 */
+  /* 正常由 /assets/ach.js 提供全量列表；万一没加载，用同款 32 枚兜底 */
   var LIST = (window.AchData && window.AchData.list) ? window.AchData.list : (function(){
     var raw = [
       ['hello','👋','初次见面'],['night','🦉','夜猫子'],['konami','🎮','上上下下'],
@@ -106,12 +106,11 @@
     ['qq-speed','chainburst','loopburst','gravitypen','bubblesweep','ghostwave','mirror','echostorm','cascade','graze']
       .forEach(function(g){ raw.push(['g_'+g,'🎲',g.toUpperCase()]); });
     [
-      ['scholar','📚','学习空间'],['ward9','🏫','九号疯人院'],['news','📰','快报读者'],
-      ['photos','🖼️','原报与影像'],['wiki','📖','维基读者'],['links','🔗','友情链接'],
-      ['ajs','🌀','神秘的游戏'],['achwall','🎖️','照镜子'],['playspace','🎪','娱乐空间'],
+      ['scholar','📚','学习空间'],['links','🔗','友情链接'],
+      ['achwall','🎖️','照镜子'],['playspace','🎪','娱乐空间'],
       ['weekend','☀️','周末访客'],['returnee','🔁','回头客'],['regular','🚪','常客'],
       ['scroller','⬇️','一读到底'],['centurion','💥','百击'],['submitter','🏅','榜上有名'],
-      ['twenty','🗺️','二十页'],['veteran','👑','老玩家']
+      ['fifteen','🗺️','十五页'],['veteran','👑','老玩家']
     ].forEach(function(x){ raw.push(x); });
     return raw.map(function(x){ return { id:x[0], icon:x[1], name:x[2] }; });
   })();
